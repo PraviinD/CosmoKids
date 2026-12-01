@@ -1,0 +1,5 @@
+{
+  "source": "Project design brief; core planetary sizes, orbital periods, and child-friendly descriptions are bundled in lib/domain/models/planet.dart.",
+  "note": "Moon counts can change when additional satellites are confirmed. Animation positions are not to scale.",
+  "planetOrder": ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+}

@@ -1,0 +1,39 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/models/universe.dart';
+import '../../domain/models/score.dart';
+import '../services/planet_catalog_service.dart';
+import 'auth_repository.dart';
+import 'mission_repository.dart';
+import 'profile_repository.dart';
+import 'universe_repository.dart';
+import 'score_repository.dart';
+
+final firebaseReadyProvider = Provider<bool>((ref) => false);
+final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(ready:ref.watch(firebaseReadyProvider)));
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) => ProfileRepository(ready:ref.watch(firebaseReadyProvider)));
+final universeRepositoryProvider = Provider<UniverseRepository>((ref) => UniverseRepository(ready:ref.watch(firebaseReadyProvider)));
+final missionRepositoryProvider = Provider<MissionRepository>((ref) => MissionRepository(ready:ref.watch(firebaseReadyProvider)));
+final scoreRepositoryProvider = Provider<ScoreRepository>((ref) => ScoreRepository(ready:ref.watch(firebaseReadyProvider)));
+final planetCatalogServiceProvider = Provider<PlanetCatalogService>((ref) => const PlanetCatalogService());
+
+final authStateProvider = StreamProvider<User?>((ref) => ref.watch(authRepositoryProvider).authChanges());
+final profileProvider = StreamProvider<CosmoProfile?>((ref) async* {
+  final user = await ref.watch(authStateProvider.future);
+  if (user==null) {yield null;return;}
+  yield* ref.watch(profileRepositoryProvider).watch(user.uid);
+});
+final myUniversesProvider = StreamProvider<List<Universe>>((ref) async* {
+  final user = await ref.watch(authStateProvider.future);
+  if (user==null) {yield [];return;}
+  yield* ref.watch(universeRepositoryProvider).watchAll(user.uid);
+});
+final leaderboardProvider = StreamProvider<List<ScoreEntry>>((ref) => ref.watch(scoreRepositoryProvider).top());
+
+class LearningModeNotifier extends Notifier<String> {
+  @override String build() => 'junior';
+  void set(String value) {
+    if (value=='junior'||value=='explorer') state=value;
+  }
+}
+final learningModeProvider = NotifierProvider<LearningModeNotifier,String>(LearningModeNotifier.new);

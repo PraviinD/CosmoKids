@@ -1,0 +1,10 @@
+{
+  "name":"cosmokids-functions",
+  "version":"1.0.0",
+  "description":"Trusted CosmoKids mission scorer",
+  "private":true,
+  "main":"index.js",
+  "engines":{"node":"22"},
+  "scripts":{"test":"node --test"},
+  "dependencies":{"firebase-admin":"^13.0.0","firebase-functions":"^6.0.0"}
+}
