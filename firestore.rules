@@ -1,49 +1,118 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
     function validProfile(d) {
-      return d.keys().hasOnly(['nickname','mode','createdAt'])
-        && d.keys().hasAll(['nickname','mode','createdAt'])
-        && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 20
-        && d.nickname.matches('^[A-Za-z0-9 _-]+$')
-        && d.mode in ['junior','explorer']
-        && d.createdAt is timestamp;
+      return d.keys().hasAll(['nickname', 'mode', 'createdAt'])
+        && d.keys().hasOnly(['nickname', 'mode', 'createdAt'])
+        && d.nickname is string
+        && d.nickname.matches('[A-Za-z0-9 _-]{2,20}')
+        && d.mode in ['junior', 'explorer']
+        && d.createdAt == request.time;
     }
+
+    function validPlanet(p) {
+      return p is map
+        && p.keys().hasAll([
+          'id', 'name', 'color', 'size',
+          'orbitRadius', 'orbitSpeed'
+        ])
+        && p.keys().hasOnly([
+          'id', 'name', 'color', 'size',
+          'orbitRadius', 'orbitSpeed'
+        ])
+        && p.id is string
+        && p.id.size() > 0
+        && p.id.size() <= 80
+        && p.name is string
+        && p.name.size() >= 1
+        && p.name.size() <= 24
+        && p.color is int
+        && p.color >= 0
+        && p.color <= 4294967295
+        && p.size is number
+        && p.size >= 0.5
+        && p.size <= 1.6
+        && p.orbitRadius is number
+        && p.orbitRadius >= 0.2
+        && p.orbitRadius <= 0.9
+        && p.orbitSpeed is number
+        && p.orbitSpeed > 0
+        && p.orbitSpeed <= 2;
+    }
+
     function validUniverse(d) {
-      return d.keys().hasOnly(['title','star','planets','updatedAt'])
-        && d.keys().hasAll(['title','star','planets','updatedAt'])
-        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
+      return d.keys().hasAll([
+          'title', 'star', 'planets', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'title', 'star', 'planets', 'updatedAt'
+        ])
+        && d.title is string
+        && d.title.size() >= 1
+        && d.title.size() <= 60
         && d.star == 'Sun'
-        && d.planets is list && d.planets.size() >= 1 && d.planets.size() <= 5
-        && d.updatedAt is timestamp;
+        && d.planets is list
+        && d.planets.size() >= 1
+        && d.planets.size() <= 5
+        && validPlanet(d.planets[0])
+        && (d.planets.size() < 2 || validPlanet(d.planets[1]))
+        && (d.planets.size() < 3 || validPlanet(d.planets[2]))
+        && (d.planets.size() < 4 || validPlanet(d.planets[3]))
+        && (d.planets.size() < 5 || validPlanet(d.planets[4]))
+        && d.updatedAt == request.time;
     }
+
     match /users/{uid} {
-      allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && validProfile(request.resource.data);
-      allow update: if isOwner(uid) && validProfile(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname','mode']);
-      allow delete: if false;
+      allow get: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validProfile(request.resource.data);
+
+      allow update: if isOwner(uid)
+        && request.resource.data
+          .diff(resource.data).affectedKeys().hasOnly(['mode'])
+        && request.resource.data.keys().hasAll([
+          'nickname', 'mode', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'nickname', 'mode', 'createdAt'
+        ])
+        && request.resource.data.mode in ['junior', 'explorer'];
+
       match /universes/{universeId} {
         allow read: if isOwner(uid);
-        allow create, update: if isOwner(uid) && validUniverse(request.resource.data);
+
+        allow create, update: if isOwner(uid)
+          && validUniverse(request.resource.data);
+
         allow delete: if isOwner(uid);
       }
+
       match /results/{resultId} {
         allow read: if isOwner(uid);
-        // Cloud Function Admin SDK bypasses client security rules.
-        allow write: if false;
+        // Only trusted backend code awards results.
       }
     }
-    match /leaderboard/{uid} {
-      allow read: if signedIn();
-      allow write: if false;
-    }
+
     match /challenges/{challengeId} {
       allow read: if signedIn();
-      allow write: if false;
+      // Only trusted backend code creates challenges.
     }
-    match /{document=**} { allow read, write: if false; }
+
+    match /leaderboard/{uid} {
+      allow read: if signedIn();
+      // Clients cannot modify leaderboard totals.
+    }
   }
 }

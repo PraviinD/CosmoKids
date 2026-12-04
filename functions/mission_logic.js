@@ -50,9 +50,17 @@ function judge(missionId,mode,answer,questionId){
   if (typeof missionId !== 'string' || typeof mode !== 'string' || !Array.isArray(answer)) {
     return {valid:false,correct:false,points:0};
   }
-  const bank=challenges[mode]?.[missionId];
-  const selected = bank && typeof questionId === 'string'
-    ? bank.find(q=>q.id===questionId) : undefined;
+  const level = Object.hasOwn(challenges, mode)
+  ? challenges[mode]
+  : null;
+
+const bank = level && Object.hasOwn(level, missionId)
+  ? level[missionId]
+  : null;
+
+const selected = Array.isArray(bank) && typeof questionId === 'string'
+  ? bank.find(q => q.id === questionId)
+  : undefined;
   if(!selected || answer.length!==selected.correct.length ||
      answer.some(v=>typeof v!=='string'||v.length>30)) {
     return {valid:false,correct:false,points:0};

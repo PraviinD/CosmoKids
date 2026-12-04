@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "909673333241",
+    "project_id": "cosmokids-728e1",
+    "storage_bucket": "cosmokids-728e1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:909673333241:android:8b2908fe6d9c5bbed17d28",
+        "android_client_info": {
+          "package_name": "ca.mun.comp4768.cosmokids"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDViSyJbC6l76HdtUQND-Vuf46InJ6te4s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

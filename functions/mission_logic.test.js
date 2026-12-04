@@ -35,6 +35,27 @@ test('an unknown question ID is rejected, not awarded',()=>{
   assert.equal(judge('orbit','explorer',['Uranus'],'orbit-untrusted').points,0);
 });
 
-test('missing question ID is invalid',()=>{
-  assert.equal(judge('match','junior',['Saturn']).valid,false);
+
+test('missing question ID is invalid', () => {
+  assert.equal(
+    judge('match', 'junior', ['Saturn']).valid,
+    false
+  );
+});
+
+test('JavaScript inherited property names are rejected', () => {
+  assert.equal(
+    judge('toString', 'junior', ['Saturn'], 'match-j1').valid,
+    false
+  );
+
+  assert.equal(
+    judge('match', 'toString', ['Saturn'], 'match-j1').valid,
+    false
+  );
+
+  assert.equal(
+    judge('__proto__', 'junior', ['Saturn'], 'match-j1').valid,
+    false
+  );
 });

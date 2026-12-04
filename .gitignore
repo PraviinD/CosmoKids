@@ -20,3 +20,5 @@ ios/Runner/GoogleService-Info.plist
 !*.example
 functions/node_modules/
 reference/approved_proposal.pdf
+/firebase-debug.log
+/firestore-debug.log
