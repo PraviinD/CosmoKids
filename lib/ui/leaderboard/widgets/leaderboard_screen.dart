@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
+import '../view_models/leaderboard_view_model.dart';
 import '../../../domain/models/score.dart';
 import '../../core/widgets/cosmo_theme.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
   @override Widget build(BuildContext context,WidgetRef ref){
-    final user=ref.watch(authStateProvider).value;
-    final entries=ref.watch(leaderboardProvider);
+    final leaderboard=ref.watch(leaderboardViewModelProvider);
+    final userId=leaderboard.userId;
+    final entries=leaderboard.entries;
     return ListView(padding:const EdgeInsets.fromLTRB(18,14,18,28),children:[
       const CosmoHeader('🏆 Leaderboard',subtitle:'Top space explorers · all-time verified points'),
-      if(user==null)...[
+      if(userId==null)...[
         const GlassCard(child:Text('Sign in to see live rankings. Only space nicknames appear here.')),
         const SizedBox(height:12),CosmoButton(label:'Adult Sign In',onPressed:()=>context.push('/sign-in')),
       ] else entries.when(data:(scores){
@@ -26,12 +27,12 @@ class LeaderboardScreen extends ConsumerWidget {
           ]),
           const SizedBox(height:16),
           for(var i=0;i<scores.length;i++) Padding(padding:const EdgeInsets.only(bottom:8),child:GlassCard(
-            borderColor:scores[i].uid==user.uid?CosmoColors.violet:null,
+            borderColor:scores[i].uid==userId?CosmoColors.violet:null,
             padding:const EdgeInsets.symmetric(horizontal:13,vertical:14),
             child:Row(children:[
               SizedBox(width:37,child:Text('${i+1}',style:TextStyle(fontWeight:FontWeight.w900,fontSize:20,
                 color:i<3?CosmoColors.amber:Colors.white))),
-              Expanded(child:Text(scores[i].uid==user.uid?'${scores[i].nickname} (You)':scores[i].nickname,
+              Expanded(child:Text(scores[i].uid==userId?'${scores[i].nickname} (You)':scores[i].nickname,
                 overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.bold))),
               Text('${scores[i].totalPoints} ⭐',style:const TextStyle(color:CosmoColors.amber,fontWeight:FontWeight.w800)),
             ]))),

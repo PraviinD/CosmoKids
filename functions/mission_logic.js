@@ -42,6 +42,17 @@ const challenges = Object.freeze({
   }),
 });
 
+// Freeze nested answer arrays and individual questions, not only the banks.
+// This prevents accidental in-process mutation of trusted answer keys.
+for (const kinds of Object.values(challenges)) {
+  for (const bank of Object.values(kinds)) {
+    for (const question of bank) {
+      Object.freeze(question.correct);
+      Object.freeze(question);
+    }
+  }
+}
+
 /**
  * Check one answer. The questionId is required and checked against the
  * server-owned bank for this mission and difficulty.

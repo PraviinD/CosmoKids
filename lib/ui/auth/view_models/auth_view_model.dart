@@ -2,8 +2,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/providers.dart';
 
+class AuthFormState {
+  const AuthFormState({required this.ready,required this.mode});
+  final bool ready;
+  final String mode;
+}
+final authFormViewModelProvider=Provider<AuthFormState>((ref)=>
+  AuthFormState(ready:ref.watch(firebaseReadyProvider),mode:ref.watch(learningModeProvider)));
+
 class AuthViewModel extends AsyncNotifier<void> {
   @override FutureOr<void> build() {}
+  void setMode(String newMode) => ref.read(learningModeProvider.notifier).set(newMode);
   Future<void> signIn(String email,String password) async {
     state=const AsyncLoading();
     state=await AsyncValue.guard(() async {

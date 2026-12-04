@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "title": "Solar System Discovery Questions",
+  "attribution": "AI-assisted draft, manually reviewed for basic astronomy accuracy; bundled offline; not live AI-generated.",
+  "scoring": "Practice only. Answers never update ranked Firebase scores.",
+  "questions": [
+    {
+      "id": "solar-001",
+      "difficulty": "easy",
+      "prompt": "Which planet is closest to the Sun?",
+      "options": [
+        "Earth",
+        "Mercury",
+        "Venus",
+        "Mars"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mercury is the innermost planet."
+    },
+    {
+      "id": "solar-002",
+      "difficulty": "easy",
+      "prompt": "Which planet is known as the Red Planet?",
+      "options": [
+        "Venus",
+        "Mars",
+        "Neptune",
+        "Earth"
+      ],
+      "answerIndex": 1,
+      "explanation": "Iron oxide in Martian surface dust makes Mars appear reddish."
+    },
+    {
+      "id": "solar-003",
+      "difficulty": "easy",
+      "prompt": "What is the name of the star at the center of our Solar System?",
+      "options": [
+        "Polaris",
+        "Sirius",
+        "The Sun",
+        "Proxima Centauri"
+      ],
+      "answerIndex": 2,
+      "explanation": "The Sun is the star that holds the Solar System together gravitationally."
+    },
+    {
+      "id": "solar-004",
+      "difficulty": "easy",
+      "prompt": "Which planet is our home?",
+      "options": [
+        "Mercury",
+        "Jupiter",
+        "Earth",
+        "Saturn"
+      ],
+      "answerIndex": 2,
+      "explanation": "Earth is the third planet from the Sun."
+    },
+    {
+      "id": "solar-005",
+      "difficulty": "easy",
+      "prompt": "Which planet is famous for its prominent icy rings?",
+      "options": [
+        "Saturn",
+        "Mars",
+        "Venus",
+        "Mercury"
+      ],
+      "answerIndex": 0,
+      "explanation": "Saturn has a spectacular ring system made largely of icy particles."
+    },
+    {
+      "id": "solar-006",
+      "difficulty": "easy",
+      "prompt": "Which is the largest planet in the Solar System?",
+      "options": [
+        "Earth",
+        "Neptune",
+        "Jupiter",
+        "Mars"
+      ],
+      "answerIndex": 2,
+      "explanation": "Jupiter is the largest planet."
+    },
+    {
+      "id": "solar-007",
+      "difficulty": "easy",
+      "prompt": "How many recognized planets orbit the Sun?",
+      "options": [
+        "Seven",
+        "Eight",
+        "Nine",
+        "Ten"
+      ],
+      "answerIndex": 1,
+      "explanation": "The Solar System has eight recognized planets."
+    },
+    {
+      "id": "solar-008",
+      "difficulty": "easy",
+      "prompt": "Which planet is fourth from the Sun?",
+      "options": [
+        "Earth",
+        "Mars",
+        "Venus",
+        "Jupiter"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mercury, Venus, Earth, then Mars orbit outward from the Sun."
+    },
+    {
+      "id": "solar-009",
+      "difficulty": "easy",
+      "prompt": "Which planet is known for its blue color and very strong winds?",
+      "options": [
+        "Mars",
+        "Venus",
+        "Neptune",
+        "Mercury"
+      ],
+      "answerIndex": 2,
+      "explanation": "Neptune is a distant blue ice giant with very fast winds."
+    },
+    {
+      "id": "solar-010",
+      "difficulty": "easy",
+      "prompt": "Which planet has a large storm called the Great Red Spot?",
+      "options": [
+        "Jupiter",
+        "Saturn",
+        "Earth",
+        "Uranus"
+      ],
+      "answerIndex": 0,
+      "explanation": "Jupiter has a long-lived storm known as the Great Red Spot."
+    },
+    {
+      "id": "solar-011",
+      "difficulty": "medium",
+      "prompt": "Which planet has the hottest average surface temperature?",
+      "options": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars"
+      ],
+      "answerIndex": 1,
+      "explanation": "Venus has an intense greenhouse effect, making its surface hotter than Mercury."
+    },
+    {
+      "id": "solar-012",
+      "difficulty": "medium",
+      "prompt": "What mostly makes up the Sun?",
+      "options": [
+        "Iron and nickel",
+        "Hydrogen and helium",
+        "Liquid water",
+        "Carbon dioxide"
+      ],
+      "answerIndex": 1,
+      "explanation": "The Sun consists primarily of hydrogen and helium."
+    },
+    {
+      "id": "solar-013",
+      "difficulty": "medium",
+      "prompt": "Which two planets are called ice giants?",
+      "options": [
+        "Jupiter and Saturn",
+        "Mars and Earth",
+        "Uranus and Neptune",
+        "Mercury and Venus"
+      ],
+      "answerIndex": 2,
+      "explanation": "Uranus and Neptune are classified as ice giants."
+    },
+    {
+      "id": "solar-014",
+      "difficulty": "medium",
+      "prompt": "On which planet is Olympus Mons?",
+      "options": [
+        "Mercury",
+        "Mars",
+        "Venus",
+        "Earth"
+      ],
+      "answerIndex": 1,
+      "explanation": "Olympus Mons is a giant shield volcano on Mars."
+    },
+    {
+      "id": "solar-015",
+      "difficulty": "medium",
+      "prompt": "Which planet has the moon Titan?",
+      "options": [
+        "Jupiter",
+        "Saturn",
+        "Neptune",
+        "Uranus"
+      ],
+      "answerIndex": 1,
+      "explanation": "Titan is Saturn’s largest moon and has a dense atmosphere."
+    },
+    {
+      "id": "solar-016",
+      "difficulty": "medium",
+      "prompt": "Which planet has a moon named Ganymede?",
+      "options": [
+        "Saturn",
+        "Jupiter",
+        "Mars",
+        "Neptune"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ganymede is the largest moon in our Solar System and orbits Jupiter."
+    },
+    {
+      "id": "solar-017",
+      "difficulty": "medium",
+      "prompt": "Which planet rotates on an axis tipped about 98 degrees?",
+      "options": [
+        "Neptune",
+        "Venus",
+        "Saturn",
+        "Uranus"
+      ],
+      "answerIndex": 3,
+      "explanation": "Uranus has an extreme axial tilt, making it seem to roll on its side."
+    },
+    {
+      "id": "solar-018",
+      "difficulty": "medium",
+      "prompt": "Which planet has the shortest orbital period?",
+      "options": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars"
+      ],
+      "answerIndex": 0,
+      "explanation": "Mercury takes about 88 Earth days to orbit the Sun."
+    },
+    {
+      "id": "solar-019",
+      "difficulty": "medium",
+      "prompt": "What is the asteroid belt mainly located between?",
+      "options": [
+        "Venus and Earth",
+        "Earth and Mars",
+        "Mars and Jupiter",
+        "Jupiter and Saturn"
+      ],
+      "answerIndex": 2,
+      "explanation": "Most main-belt asteroids orbit between Mars and Jupiter."
+    },
+    {
+      "id": "solar-020",
+      "difficulty": "medium",
+      "prompt": "Which planet has Triton as its largest moon?",
+      "options": [
+        "Uranus",
+        "Jupiter",
+        "Neptune",
+        "Saturn"
+      ],
+      "answerIndex": 2,
+      "explanation": "Triton is Neptune’s largest moon and has a retrograde orbit."
+    },
+    {
+      "id": "solar-021",
+      "difficulty": "hard",
+      "prompt": "Why does Venus have a higher surface temperature than Mercury?",
+      "options": [
+        "It is closer to the Sun",
+        "It has an extremely thick greenhouse atmosphere",
+        "It rotates faster",
+        "Its core produces more heat"
+      ],
+      "answerIndex": 1,
+      "explanation": "Venus’s dense CO₂ atmosphere traps heat through a strong greenhouse effect."
+    },
+    {
+      "id": "solar-022",
+      "difficulty": "hard",
+      "prompt": "What causes the seasons on Earth?",
+      "options": [
+        "Changing Earth-Sun distance",
+        "Earth’s axial tilt during its orbit",
+        "The phases of the Moon",
+        "Changes in solar wind"
+      ],
+      "answerIndex": 1,
+      "explanation": "Earth’s tilted axis changes sunlight angle and day length through the year."
+    },
+    {
+      "id": "solar-023",
+      "difficulty": "hard",
+      "prompt": "Which planet has the lowest mean density?",
+      "options": [
+        "Saturn",
+        "Jupiter",
+        "Earth",
+        "Neptune"
+      ],
+      "answerIndex": 0,
+      "explanation": "Saturn’s average density is lower than water, though the thought experiment of floating needs an enormous ocean."
+    },
+    {
+      "id": "solar-024",
+      "difficulty": "hard",
+      "prompt": "Why does Mars have a reddish appearance?",
+      "options": [
+        "Surface methane",
+        "Iron oxide minerals in dust and rock",
+        "Dense red clouds",
+        "Red lava covering the surface"
+      ],
+      "answerIndex": 1,
+      "explanation": "Iron-bearing minerals oxidize, producing rusty-looking surface materials."
+    },
+    {
+      "id": "solar-025",
+      "difficulty": "hard",
+      "prompt": "What is unusual about Triton’s orbit around Neptune?",
+      "options": [
+        "It orbits backwards relative to Neptune’s rotation",
+        "It is inside Neptune’s atmosphere",
+        "It never completes an orbit",
+        "It orbits the Sun instead"
+      ],
+      "answerIndex": 0,
+      "explanation": "Triton moves in a retrograde orbit, suggesting it may have been captured."
+    },
+    {
+      "id": "solar-026",
+      "difficulty": "hard",
+      "prompt": "Which planetary class includes both Jupiter and Saturn?",
+      "options": [
+        "Ice giants",
+        "Terrestrial planets",
+        "Gas giants",
+        "Dwarf planets"
+      ],
+      "answerIndex": 2,
+      "explanation": "Jupiter and Saturn are hydrogen-helium dominated gas giants."
+    },
+    {
+      "id": "solar-027",
+      "difficulty": "hard",
+      "prompt": "What drives most of the energy the Sun radiates?",
+      "options": [
+        "Chemical combustion",
+        "Nuclear fusion in its core",
+        "Gravitational tides from Jupiter",
+        "Radioactive decay in its atmosphere"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hydrogen fusion into helium releases energy in the solar core."
+    },
+    {
+      "id": "solar-028",
+      "difficulty": "hard",
+      "prompt": "Why are Uranus and Neptune described as ice giants rather than gas giants?",
+      "options": [
+        "They have frozen surfaces that can be walked on",
+        "Their interiors contain a greater fraction of heavier volatile materials",
+        "They are smaller than Earth",
+        "They are made entirely of water ice"
+      ],
+      "answerIndex": 1,
+      "explanation": "Compared with Jupiter and Saturn, their bulk composition has more water-, ammonia-, and methane-related material."
+    },
+    {
+      "id": "solar-029",
+      "difficulty": "hard",
+      "prompt": "Which statement about the Solar System’s planet orbits is most accurate?",
+      "options": [
+        "All orbits are perfectly circular",
+        "Most planet orbits are slightly elliptical",
+        "Planet orbits cross each other regularly",
+        "All planets travel at the same speed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Keplerian planet orbits are ellipses; most planetary eccentricities are small."
+    },
+    {
+      "id": "solar-030",
+      "difficulty": "hard",
+      "prompt": "Why can the Moon show the same face to Earth most of the time?",
+      "options": [
+        "It does not rotate",
+        "Its rotation period equals its orbital period",
+        "Earth blocks half its rotation",
+        "It rotates once per Earth day"
+      ],
+      "answerIndex": 1,
+      "explanation": "The Moon is tidally locked: one rotation takes about one orbit around Earth."
+    }
+  ]
+}

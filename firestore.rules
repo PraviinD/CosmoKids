@@ -16,27 +16,23 @@ service cloud.firestore {
       return d.keys().hasAll(['nickname', 'mode', 'createdAt'])
         && d.keys().hasOnly(['nickname', 'mode', 'createdAt'])
         && d.nickname is string
-        && d.nickname.matches('[A-Za-z0-9 _-]{2,20}')
+        && d.nickname.matches('[A-Za-z0-9][A-Za-z0-9 _-]{0,18}[A-Za-z0-9]')
         && d.mode in ['junior', 'explorer']
         && d.createdAt == request.time;
     }
 
+    // Compact checks reduce evaluation cost for up to five planets.
+    // A wrong type, missing key or invalid range must deny the write.
     function validPlanet(p) {
       return p is map
-        && p.keys().hasAll([
-          'id', 'name', 'color', 'size',
-          'orbitRadius', 'orbitSpeed'
-        ])
         && p.keys().hasOnly([
-          'id', 'name', 'color', 'size',
-          'orbitRadius', 'orbitSpeed'
+          'id', 'name', 'color', 'size', 'orbitRadius', 'orbitSpeed'
         ])
+        && p.keys().size() == 6
         && p.id is string
-        && p.id.size() > 0
-        && p.id.size() <= 80
+        && p.id.matches('.{1,80}')
         && p.name is string
-        && p.name.size() >= 1
-        && p.name.size() <= 24
+        && p.name.matches('.{1,24}')
         && p.color is int
         && p.color >= 0
         && p.color <= 4294967295
@@ -70,6 +66,10 @@ service cloud.firestore {
         && (d.planets.size() < 3 || validPlanet(d.planets[2]))
         && (d.planets.size() < 4 || validPlanet(d.planets[3]))
         && (d.planets.size() < 5 || validPlanet(d.planets[4]))
+        && (d.planets.size() < 2 || d.planets[0].id != d.planets[1].id)
+        && (d.planets.size() < 3 || (d.planets[0].id != d.planets[2].id && d.planets[1].id != d.planets[2].id))
+        && (d.planets.size() < 4 || (d.planets[0].id != d.planets[3].id && d.planets[1].id != d.planets[3].id && d.planets[2].id != d.planets[3].id))
+        && (d.planets.size() < 5 || (d.planets[0].id != d.planets[4].id && d.planets[1].id != d.planets[4].id && d.planets[2].id != d.planets[4].id && d.planets[3].id != d.planets[4].id))
         && d.updatedAt == request.time;
     }
 

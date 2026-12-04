@@ -19,7 +19,7 @@ class PlanetInfo {
 }
 
 // Curated offline astronomy facts. Moon counts are a changing scientific catalog;
-// this project focuses on stable sizes, year lengths and planetary classifications.
+// counts for Jupiter, Saturn and Uranus were updated from NASA pages in Dec 2026.
 const planets = <PlanetInfo>[
   PlanetInfo(name: 'Mercury', kind: 'Rocky planet', diameterKm: 4879, year: '88 Earth days', moons: 0, order: 1,
     descriptionJunior: 'Mercury is the smallest planet and the closest to the Sun.',
@@ -37,15 +37,15 @@ const planets = <PlanetInfo>[
     descriptionJunior: 'Mars is the rusty red planet. Robots explore its dusty surface.',
     descriptionExplorer: 'Mars has a thin carbon-dioxide atmosphere, polar ice caps and evidence of ancient flowing water.',
     funFact: 'Olympus Mons on Mars is the largest volcano in our Solar System.', colors: [Color(0xffffb087), Color(0xffc74a20), Color(0xff671f12)]),
-  PlanetInfo(name: 'Jupiter', kind: 'Gas giant', diameterKm: 139820, year: '11.9 Earth years', moons: 95, order: 5,
+  PlanetInfo(name: 'Jupiter', kind: 'Gas giant', diameterKm: 139820, year: '11.9 Earth years', moons: 115, order: 5,
     descriptionJunior: 'Jupiter is the biggest planet and has a huge swirling storm.',
     descriptionExplorer: 'Jupiter is a hydrogen-helium gas giant with powerful storms, a strong magnetic field and many moons.',
     funFact: 'The Great Red Spot is a giant storm.', colors: [Color(0xfff2dec2), Color(0xffc38b5c), Color(0xff955e39)]),
-  PlanetInfo(name: 'Saturn', kind: 'Gas giant', diameterKm: 116460, year: '29.5 Earth years', moons: 146, order: 6,
+  PlanetInfo(name: 'Saturn', kind: 'Gas giant', diameterKm: 116460, year: '29.5 Earth years', moons: 293, order: 6,
     descriptionJunior: 'Saturn is famous for its spectacular rings made mostly of ice.',
     descriptionExplorer: 'Saturn is a low-density hydrogen-helium giant whose rings contain countless icy particles.',
     funFact: 'Saturn would float in water if you had a big enough ocean.', colors: [Color(0xffffeac0), Color(0xffd7b076), Color(0xff9b7045)]),
-  PlanetInfo(name: 'Uranus', kind: 'Ice giant', diameterKm: 50724, year: '84 Earth years', moons: 28, order: 7,
+  PlanetInfo(name: 'Uranus', kind: 'Ice giant', diameterKm: 50724, year: '84 Earth years', moons: 29, order: 7,
     descriptionJunior: 'Uranus is an icy blue-green planet tipped on its side.',
     descriptionExplorer: 'Uranus is an ice giant with methane in its atmosphere and a rotation axis tilted about 98 degrees.',
     funFact: 'Uranus rotates almost on its side.', colors: [Color(0xffd8fbff), Color(0xff5cd2e6), Color(0xff277e99)]),

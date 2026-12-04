@@ -59,3 +59,9 @@ test('JavaScript inherited property names are rejected', () => {
     false
   );
 });
+
+test('server answer keys are deeply immutable', () => {
+  const {challenges}=require('./mission_logic');
+  assert.equal(Object.isFrozen(challenges.junior.order[0]),true);
+  assert.equal(Object.isFrozen(challenges.explorer.match[0].correct),true);
+});
