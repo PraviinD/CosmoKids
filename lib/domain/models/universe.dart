@@ -61,7 +61,9 @@ class Universe {
 String? validateUniverse(Universe u) {
   if (u.title.trim().isEmpty || u.title.length > 60) return 'Give your universe a name (1–60 characters).';
   if (u.planets.isEmpty || u.planets.length > 5) return 'Add between 1 and 5 planets.';
+  if (u.planets.any((p) => p.id.isEmpty || p.id.length > 80)) return 'Invalid planet identifier.';
+  if (u.planets.map((p)=>p.id).toSet().length!=u.planets.length) return 'Planet identifiers must be unique.';
   if (u.planets.any((p) => p.name.trim().isEmpty || p.name.length > 24)) return 'Planet names must be 1–24 characters.';
-  if (u.planets.any((p) => p.size < .5 || p.size > 1.6 || p.orbitRadius < .2 || p.orbitRadius > .9 || p.orbitSpeed <= 0 || p.orbitSpeed > 2)) return 'Planet settings are out of range.';
+  if (u.planets.any((p) => !p.size.isFinite || !p.orbitRadius.isFinite || !p.orbitSpeed.isFinite || p.size < .5 || p.size > 1.6 || p.orbitRadius < .2 || p.orbitRadius > .9 || p.orbitSpeed <= 0 || p.orbitSpeed > 2)) return 'Planet settings are out of range.';
   return null;
 }

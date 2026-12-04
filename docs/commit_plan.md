@@ -1,15 +1,12 @@
-# Suggested Git commit checkpoints
+# Genuine Git history and next actions
 
-The ZIP contains the full source tree together, but you and the course TA can review it feature by feature. **Do not claim a section was tested until you have actually run it.** Use these commits in your local GitHub repo after each section is verified.
+The user already made two authentic commits on `main`:
 
-1. `chore: initialize Flutter project and course MVVM architecture` — pubspec, Android scaffold, AGENTS.md, router and providers.
-2. `feat(ui): implement space theme and reusable planet graphics` — `lib/ui/core`, `reference/`.
-3. `feat(explore): add animated solar-system explorer and planet details` — domain planet model, `lib/ui/explore`.
-4. `feat(builder): add Flame universe creator, custom settings and save flow` — game, universe models, builder, universes list, repositories.
-5. `feat(auth): add adult Firebase accounts and profile modes` — auth/profile screen, repositories, Firebase config locally.
-6. `feat(missions): add challenges and server-verified ranking` — mission UI, Cloud Functions, leaderboard, rules.
-7. `test: add Dart and backend checks; prepare Android release` — tests, fixes, Firebase deployment configuration, documentation.
+1. `3520ec8` — `Initial CosmoKids Flutter application`
+2. `68b63da` — `Configure Firebase integration and secure mission scoring`
 
-For each commit, run `flutter analyze`, `flutter test` (and `npm test` for backend changes), inspect `git diff`, stage the files and commit. Then push to your private `comp4768-project-pdhanaraj` repository. Keep Firebase project active until grades are released.
+These were pushed directly to `main`. The course brief references the assignment Git workflow (feature branches and reviewed PRs), which should be followed **from now on**. Do not rewrite history, backdate development, invent commits or claim pre-existing feature branches.
 
-Never commit untracked credentials or fabricate intermediate history. Start with a genuine initial commit of the files you tested, then use additional commits for fixes and refinements.
+Next: create a real `feature/mvvm-security-discovery-questions` branch from the current `main`, apply the audit patch, run the tests, and commit only reviewed, real work in meaningful chunks (architecture, questions, security, verification), then open and review a pull request. See `docs/APPLY_PATCH.md` for step-by-step Windows instructions.
+
+The source ZIP itself does not manipulate your remote GitHub repository.

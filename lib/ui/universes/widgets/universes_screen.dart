@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
 import '../view_models/universes_view_model.dart';
 import '../../builder/view_models/builder_view_model.dart';
 import '../../core/widgets/cosmo_theme.dart';
@@ -10,11 +9,11 @@ import '../../core/widgets/planet_orb.dart';
 class UniversesScreen extends ConsumerWidget {
   const UniversesScreen({super.key});
   @override Widget build(BuildContext context,WidgetRef ref){
-    final user=ref.watch(authStateProvider).value;
-    final all=ref.watch(myUniversesProvider);
+    final page=ref.watch(universesPageViewModelProvider);
+    final all=page.universes;
     return ListView(padding:const EdgeInsets.fromLTRB(18,14,18,30),children:[
       const CosmoHeader('My Universes',subtitle:'Your saved creations'),
-      if(user==null) ...[
+      if(!page.signedIn) ...[
         const SizedBox(height:20),const GlassCard(child:Text('Sign in as an adult to save, revisit and edit your universes.')),
         const SizedBox(height:15),CosmoButton(label:'Adult Sign In',onPressed:()=>context.push('/sign-in')),
       ] else all.when(data:(items)=>Column(children:[

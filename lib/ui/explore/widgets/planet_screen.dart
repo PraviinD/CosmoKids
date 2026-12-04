@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../data/repositories/providers.dart';
-import '../../../domain/models/planet.dart';
+import '../view_models/planet_view_model.dart';
+
 import '../../core/widgets/cosmo_theme.dart';
 import '../../core/widgets/planet_orb.dart';
 
@@ -10,8 +11,9 @@ class PlanetScreen extends ConsumerWidget {
   const PlanetScreen({required this.name,super.key});
   final String name;
   @override Widget build(BuildContext context, WidgetRef ref) {
-    final planet=getPlanet(name);
-    final mode=ref.watch(learningModeProvider);
+    final details=ref.watch(planetViewModelProvider(name));
+    final planet=details.planet;
+    final mode=details.mode;
     return ListView(padding:const EdgeInsets.fromLTRB(18,14,18,36),children:[
       Row(children:[IconButton(onPressed:()=>context.go('/solar'),icon:const Icon(Icons.arrow_back)),
         const Spacer(),Chip(label:Text('${planet.order}${_suffix(planet.order)} from the Sun'),

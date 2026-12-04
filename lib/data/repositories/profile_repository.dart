@@ -13,7 +13,7 @@ class ProfileRepository {
   Future<void> create(String uid,String nickname,String mode) async {
     if (!ready) throw StateError('Firebase is not configured.');
     final clean = nickname.trim();
-    if (!RegExp(r'^[A-Za-z0-9 _-]{2,20}$').hasMatch(clean)) {
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9 _-]{0,18}[A-Za-z0-9]$').hasMatch(clean)) {
       throw ArgumentError('Nickname must be 2–20 letters, numbers, spaces, _ or -.');
     }
     await _users.doc(uid).set({'nickname':clean,'mode':mode,

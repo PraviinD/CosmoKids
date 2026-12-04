@@ -1,5 +1,21 @@
 {
   "source": "Project design brief; core planetary sizes, orbital periods, and child-friendly descriptions are bundled in lib/domain/models/planet.dart.",
   "note": "Moon counts can change when additional satellites are confirmed. Animation positions are not to scale.",
-  "planetOrder": ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+  "planetOrder": [
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune"
+  ],
+  "moonCountAsOf": "NASA pages checked December 4, 2026; moon counts change with new confirmations.",
+  "sources": {
+    "Jupiter": "https://science.nasa.gov/jupiter/jupiter-moons/",
+    "Saturn": "https://science.nasa.gov/saturn/moons/",
+    "Uranus": "https://science.nasa.gov/uranus/moons/",
+    "Neptune": "https://science.nasa.gov/neptune/moons/"
+  }
 }

@@ -1,82 +1,65 @@
 # CosmoKids — Explore, Build & Discover Space
 
-COMP 4768 (Fall 2026) • Project owner: **Praveen Dhanaraj** • MUN **pdhanaraj**
+Individual COMP 4768 course project (Fall 2026) for Android, Flutter and Firebase. Built around the instructor-approved proposal. **This directory contains updated source code, not a precompiled/tested release APK.**
 
-A Flutter/Android astronomy app based on the approved three-page proposal and the supplied eight-screen design handoff. The app includes an animated real Solar System, Junior/Explorer planet facts, a Flame-powered fictional universe builder, Firebase accounts, saved universes, three interactive missions and **server-verified** leaderboard scores.
+## Features
 
-## What is included
+- **Solar System Explorer:** animated orbit overview, all eight planets, Junior/Explorer fact levels and Earth size comparisons.
+- **Universe Builder:** create a fictional Sun-centered system of one to five planets, customize names/colors/sizes/orbits, and play/pause the **Flame** animated preview.
+- **Saved Universes:** Firebase-authenticated owner-scoped create, list, reopen, edit and delete through Firestore.
+- **Missions:** drag-to-reorder planets; Match facts; Orbit mission with a draggable spacecraft or accessible tap selection. Junior/Explorer difficulties.
+- **Accounts:** email/password Firebase Authentication, adult self-attestation checkbox, nickname profile and persistent learning-mode setting.
+- **Verified Leaderboard:** server-owned answer validation through `submitMission`, transactional one-time points per mission and difficulty, pseudonyms only. Never writes points from Flutter.
+- **Discovery Questions (additional unranked practice):** 30 AI-assisted, fact-reviewed offline Solar System questions. Difficulty automatically progresses easy → medium → hard after correct answers. There is **no live AI API request or API key**; practice does not award ranked points.
 
-| Feature | Source / status |
+The **optional** proposal items “Ask Cosmo AI assistant” (live OpenAI integration) and “Universe Passport” are *not implemented*. Do not claim them as complete features in the video. Using an offline, AI-assisted question bank is not equivalent to integrating a live model.
+
+## Architecture
+
+| Source | Responsibility |
 |---|---|
-| Home, Solar System, Planet Details | Flutter UI and bundled astronomy data |
-| Eight designed screens | Flutter UI, custom planet painter, galaxy palette |
-| Solar System motion | Flutter animation; deliberately not to astronomical scale |
-| Fictional universe animation | Flame `UniverseGame` (Play/Pause, size/color/orbit settings) |
-| Save/edit/delete universes | Firestore repository; requires Firebase project |
-| Adult email/password sign-in | Firebase Auth; requires Firebase project |
-| Three interactive missions | Planet order, planet match, orbital destination; Junior/Explorer |
-| Ranked points | Cloud Function validates answers, awards once per mission/level |
-| Firestore security | `firestore.rules` (no client score writes, owner-only universes) |
-| Tests | Dart unit tests and pure Node mission-logic tests |
+| `lib/ui/<feature>/widgets` | Views: UI, simple gestures, animations, navigation |
+| `lib/ui/<feature>/view_models` | Riverpod ViewModels, displayed state and commands |
+| `lib/data/repositories` | All data access, including Firestore, Auth, curated facts/missions and practice question bank |
+| `lib/data/services` | Local astronomy content provider |
+| `lib/domain/models` | Data models and validation |
+| `lib/game` | Independently learned Flame animation |
+| `lib/routing` | `go_router` navigation |
+| `functions` | JavaScript Firebase Cloud Function, trusted scoring and security tests |
 
-The approved proposal's **optional** Ask Cosmo/OpenAI assistant and Universe Passport are **not included**. Avoid claiming those optional features in the demonstration. The app does not collect children's real names; adult accounts manage learner profiles. The Solar System facts are offline; the ranked leaderboard requires connection.
+There are no Firebase package imports under `lib/ui`. The old direct UI-to-repository provider accesses have been moved behind dedicated page ViewModels where applicable. See `docs/REQUIREMENTS_AUDIT.md` for an honest assessment and `docs/SECURITY_AUDIT.md` for remaining security risks.
 
-## Important: environment-dependent setup
+## Firebase configuration
 
-The files in this archive are **source code, not a prebuilt APK**. The creation environment did **not** contain a Flutter or Android SDK, so it could not run `flutter analyze`, `flutter test`, or `flutter build apk`. Those steps must be carried out on your development machine. The bundled Android folder is adapted from the course starter; Flutter may need to regenerate its Gradle wrapper files.
+The uploaded project was configured to use:
 
-1. Install Flutter and Android Studio/SDK. Verify `flutter doctor`.
-2. Open this folder in VS Code or Android Studio.
-3. Run **`flutter create --platforms android --project-name cosmokids --org ca.mun.comp4768 .`** once to restore any missing Flutter-generated Gradle wrapper files. It can safely be run on this existing project; examine the git diff for any overwritten native config.
-4. Run `flutter pub get`, then `flutter analyze` and `flutter test`.
-5. Configure your own Firebase project as below.
-6. Run on Pixel 9a using `flutter run`. Verify the builder animation, planet tapping, missions, sign-in, save/load and leaderboard.
-7. Run `flutter build apk --release` and check `build/app/outputs/flutter-apk/app-release.apk`.
+- Firebase project: `cosmokids-728e1`
+- Android application ID: `ca.mun.comp4768.cosmokids`
+- Authentication: Email/Password
+- Firestore: user-owned universes and profiles; server-only score writes
+- Cloud Function: `submitMission` in `us-central1`, Node.js 22
 
-Do **not** upload Firebase service-account JSON, secrets or OpenAI API keys to GitHub. You should never need to paste any secrets into the chat.
+The existing `google-services.json` and `lib/firebase_options.dart` contain public Firebase client configuration; these are **not** Admin SDK service account files. Do not commit private keys or AI API secrets. The source archive does not modify the cloud project automatically.
 
-## Firebase setup (requires action in your own Google account)
+### Required setup and verification on a Windows development PC
 
-1. Create a Firebase project. Add an Android app with package **`ca.mun.comp4768.cosmokids`**.
-2. Enable **Authentication → Sign-in method → Email/Password**.
-3. Create **Cloud Firestore** in production mode; do not leave permissive test rules active.
-4. Install Firebase CLI and FlutterFire CLI, then sign in to your account: `firebase login`, `dart pub global activate flutterfire_cli`.
-5. From this Flutter project folder run `flutterfire configure --platforms=android` and select the Firebase project. This **replaces `lib/firebase_options.dart`**, which currently contains a compile-safe placeholder. FlutterFire configures Android Gradle integration too.
-6. Create/choose a Firebase project alias: `firebase use --add` (or `firebase use PROJECT_ID`).
-7. The verified leaderboard uses **Cloud Functions for Firebase**, which generally requires the Blaze billing plan. Set a billing alert and understand charges before enabling it.
-8. Run `cd functions && npm install && npm test && cd ..`, then `firebase deploy --only firestore:rules,functions`.
-9. Open the application and create an adult-managed account with a non-identifying nickname. Play a mission and confirm in Firestore that `users/{uid}/results` and `leaderboard/{uid}` were created by the function. Try to edit a score document directly from the client; security rules must reject the write.
+1. Install Flutter and Android SDK, Java 21, Node.js 22, Firebase CLI. Check `flutter doctor` and `node -v`.
+2. From this project root run `flutter pub get`, `flutter analyze`, `flutter test`.
+3. Refresh backend dependencies: `cd functions; npm install; npm test; npm audit --omit=dev; cd ..`. The old, vulnerability-affected npm lockfile has been removed intentionally; **check and commit the regenerated** `functions/package-lock.json`.
+4. Run local Firestore tests before deployment: `firebase emulators:exec --only firestore --project cosmokids-728e1 'node --test functions/firestore-rules-check.cjs'`.
+5. Fix any errors; ensure the Android app works in the Pixel 9a emulator using `flutter run`.
+6. After testing, explicitly deploy modified backend/rules if desired: `firebase deploy --only firestore:rules,functions:submitMission --project cosmokids-728e1`. This can use Blaze billing and should never run unintentionally.
+7. Run `flutter clean`, prepare the final repository ZIP according to the course brief, then run `flutter build apk --release` and test `build/app/outputs/flutter-apk/app-release.apk` on Android.
 
-If you haven't configured Firebase yet, **visitor mode still provides offline planet exploration, the unsaved universe builder and practice missions**. Saving, accounts and ranked scoring require the cloud services.
+The helper `scripts/verify_cosmokids.ps1` automates checks **without deploying**. Review and use a genuine Git feature branch/PR as described in `docs/APPLY_PATCH.md`.
 
-### Security rule demonstration
+## Important verification limits
 
-- User A may save only under `users/A/universes/...`.
-- User B cannot read, edit or delete A's universes.
-- Clients cannot write to `leaderboard` or `users/{uid}/results`.
-- Functions use the Admin SDK to write verified results; scoring each mission/level twice awards no additional points.
+The source-patch environment has Node.js 22 and Python, but **does not have Flutter/Dart, the Android SDK, a Firebase CLI emulator, or access to npm's registry**. The provided JavaScript tests and static source checks have been executed here. The newly added Flutter tests, updated Firestore rules, updated Firebase SDKs and APK need to be verified on your Windows computer. Earlier in this project, the user demonstrated 12 passing Flutter tests, real Firebase CRUD, and a verified 50-point score; those results **precede** the new code changes and should not be presented as passing results for this new patch.
 
-## Test commands
+## Grading reminders
 
-```sh
-flutter pub get
-flutter analyze
-flutter test
-cd functions && npm install && npm test
-```
-
-## Code architecture
-
-- `lib/ui/<feature>/widgets`: Screens, gestures, animations and navigation only
-- `lib/ui/<feature>/view_models`: Riverpod commands and UI state
-- `lib/data/repositories`: Firebase integration and Firestore CRUD
-- `lib/data/services`: Bundled astronomy facts
-- `lib/domain/models`: Planet, universe, mission and score objects
-- `lib/game`: Flame canvas, moving planets, orbit painter
-- `lib/routing`: go_router and five-tab navigation
-
-The app intentionally has **no Firebase imports under `lib/ui/`**, following the instructor's constraints. See `AGENTS.md`, `docs/commit_plan.md` and the actual course proposal in `reference/`.
-
-## What to show in the final video
-
-Demonstrate every core feature, live Firestore changes, a rejected Firestore write, the MVVM call chain, Flame animation, `flutter test` results and the APK on the Pixel emulator. The AI reflection must be written by the student in their own words, without AI writing or editing, as the course requires.
+- The course brief expects 3+ ViewModel/repository tests, a private correctly named Git repo, and instructor/TA access to both GitHub and Firebase. Do not fabricate Git commit history.
+- Demonstration video: 10–15 minutes, **your own voice**, show every core feature, changed Firebase data, View→ViewModel→Repository→Service, `flutter test`, and a denied Security Rule operation.
+- AI reflection: 1–3 pages **written by the student without AI writing or editing**, describing the tools actually used, actual problems encountered, verification and differences from manual development.
+- Code/ZIP/APK/URL due December 7, 2026 at 11:59 p.m.; video/write-up due December 8 at 11:59 p.m. (Newfoundland). No grace days. Keep Firebase running until marks are released.

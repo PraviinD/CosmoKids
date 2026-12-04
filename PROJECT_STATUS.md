@@ -1,29 +1,37 @@
-# CosmoKids — delivery verification status (2026-12-01)
+# CosmoKids audited-source status — December 4, 2026
 
-## Implemented source modules
+## Before this code patch (user-tested on Windows)
 
-- Home, Solar System, Planet Details, Universe Builder, My Universes, Missions, Leaderboard, Adult Sign In and Profile screens.
-- Programmatic planet surfaces, orbit rings, starfield background and moving planets. Flame's update/render loop draws the user-created system. Play/Pause changes simulation time.
-- Junior/Explorer fact modes, real planet order activities, planet recognition and mission destination tasks.
-- Adult email/password authentication, Cloud Firestore universe persistence and nickname leaderboard repository.
-- Backend Callable Cloud Function with server-side answer verification, transaction-protected one-time points, and protected Firestore rules.
-- ViewModels for authentication, profiles, builder, saved universes and missions, with Riverpod and go_router.
-- 3+ unit tests focused on the builder ViewModel, plus mission/model tests; pure Node backend logic tests.
-- Eight source-design screenshots, interface tokens, and the approved proposal as references.
+- Android Pixel 9a emulator: working Home, Solar System, Builder, three Space Missions, profile, saved universes and leaderboard.
+- Email/password Firebase account and user profile created; Create/Read/Edit/Delete a universe demonstrated in Firestore.
+- Deployed `submitMission` awarded 50 points and repeat submission awarded no further points; result, challenge and leaderboard records shown.
+- Flutter tests: 12/12 passed twice; `flutter analyze`: no issues found.
+- Five local Firestore Security Rules tests passed on previous deployed rules.
+- Private GitHub repo and two commits, TA/instructor collaborators and Firebase Viewers confirmed.
 
-## Verified here
+## This patch (code changes requiring Windows re-verification)
 
-- `node --check` on Firebase Functions JavaScript.
-- `npm test` in `functions/`: **4 tests passed**.
-- Structural checks: all relative Dart imports resolve; Dart parentheses/brackets balanced; JSON, YAML and XML files parse.
+- MVVM ViewModels added for Home, Planet, Solar and Leaderboard; existing Auth/Profile/Universes views now consume dedicated page state providers.
+- Thirty offline, AI-assisted Discovery Questions, easy→medium→hard progression, explanation text, dedicated repository/ViewModel, route and five new Flutter tests.
+- Orbit mission now supports dragging a spacecraft to a destination; original tap controls retained.
+- Firebase Cloud Function input validation, bounded resource settings, immutable server answer bank and extra Node tests.
+- Firestore rules restrict nickname formatting and duplicate planet IDs; Dart validation now rejects duplicate IDs and non-finite numeric settings.
+- Expanded emulator security tests, static audit, documentation and updated dependency constraints.
+- Old npm package lock removed because it must be regenerated with Firebase Admin 14 / Functions 7 dependencies, which could not be downloaded from here.
 
-## Not verified here
+## Actually tested in source-patch environment
 
-- `flutter pub get`, `flutter analyze`, `flutter test` — Flutter/Dart SDK unavailable in this environment.
-- Gradle/Android release build and APK — Android SDK and Flutter build tools unavailable; regenerate native wrapper with `flutter create`.
-- End-to-end sign-in, Firestore writes, callable Functions, and security rules — requires your Firebase project configuration and deployment.
-- Pixel 9a screen layout/performance — must test on your emulator.
+- 13 pure Node tests: passed (`node --test functions/*.test.js`).
+- Node syntax checks: passed for each `.js`/`.cjs` file.
+- Static source audit: no failures (`python scripts/static_audit.py`).
+- Question bank: 30 unique, correctly sequenced questions checked as JSON.
 
-This is a **full application source implementation**, not a claim of a compiled, deployed or fully tested production release. The design's optional AI assistant, Universe Passport, advanced 3D effects and separate Earth-cloud drift were not implemented; they were not among the approved core requirements.
+## Not yet tested after the patch
 
-Read `README.md` before running and record actual test failures for follow-up fixes. The course requires the student to personally explain and verify the work, and independently write the AI reflection.
+- `flutter analyze`, `flutter test` (Flutter SDK unavailable here).
+- New Android release APK and emulator/physical-device integration.
+- Expanded Firestore rules emulator tests and deployed rules (Firebase CLI not available here).
+- Upgraded dependencies and `npm audit` (npm registry inaccessible here).
+- Live deployment of updated Cloud Function. The prior version remains deployed unless user explicitly redeploys.
+
+Read `docs/REQUIREMENTS_AUDIT.md`, `docs/SECURITY_AUDIT.md`, and `docs/APPLY_PATCH.md` before submission. The optional live Ask Cosmo assistant and Universe Passport are not present; the new offline practice questions are not a live AI model.

@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
+import '../view_models/home_view_model.dart';
 import '../../core/widgets/cosmo_theme.dart';
 import '../../core/widgets/planet_orb.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override Widget build(BuildContext context,WidgetRef ref){
-    final profile=ref.watch(profileProvider).value;
-    final user=ref.watch(authStateProvider).value;
+    final home=ref.watch(homeViewModelProvider);
     return ListView(padding:const EdgeInsets.fromLTRB(20,20,20,32),children:[
       Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         const Text('Welcome to space',style:TextStyle(color:CosmoColors.muted,fontSize:12)),
-        Text('Hi, ${profile?.nickname??'Explorer'} 👋',style:Theme.of(context).textTheme.headlineMedium),
+        Text('Hi, ${home.nickname} 👋',style:Theme.of(context).textTheme.headlineMedium),
       ])),GlassCard(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),child:Row(children:[
         const Icon(Icons.stars_rounded,color:CosmoColors.amber,size:20),const SizedBox(width:5),
-        Text(user==null?'Practice':'Space Crew',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:12)),
+        Text(!home.signedIn?'Practice':'Space Crew',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:12)),
       ]))]),const SizedBox(height:20),
       Container(height:184,decoration:BoxDecoration(borderRadius:BorderRadius.circular(28),
         gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
@@ -24,7 +23,7 @@ class HomeScreen extends ConsumerWidget {
         child:Stack(children:[
           Positioned(right:-32,bottom:-25,child:Transform.rotate(angle:-.24,child:const PlanetOrb(name:'Jupiter',diameter:160))),
           Positioned(left:20,top:20,right:145,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            const Text('PLANET OF THE DAY',style:TextStyle(fontSize:11,fontWeight:FontWeight.w900,letterSpacing:1.5)),
+            const Text('FEATURED PLANET',style:TextStyle(fontSize:11,fontWeight:FontWeight.w900,letterSpacing:1.5)),
             const SizedBox(height:6),const Text('Jupiter',style:TextStyle(fontSize:32,fontWeight:FontWeight.w900)),
             const SizedBox(height:6),const Text('The giant with a storm bigger than Earth!',style:TextStyle(fontSize:13)),
             const SizedBox(height:14),
@@ -47,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
         const CircleAvatar(radius:24,backgroundColor:Color(0xff533c91),child:Icon(Icons.school_rounded,color:CosmoColors.amber)),
         const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Text('Start a space mission!',style:TextStyle(fontWeight:FontWeight.bold)),
-          Text(user==null?'Play in visitor mode. Sign in to earn points.':'Earn stars and improve your rank.',
+          Text(!home.signedIn?'Play in visitor mode. Sign in to earn points.':'Earn stars and improve your rank.',
             style:const TextStyle(fontSize:12,color:CosmoColors.muted)),
         ])),IconButton(onPressed:()=>context.go('/missions'),icon:const Icon(Icons.arrow_forward_ios_rounded)),
       ])),

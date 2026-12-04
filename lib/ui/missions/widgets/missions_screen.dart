@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
 import '../view_models/missions_view_model.dart';
 import '../../../domain/models/mission.dart';
 import '../../core/widgets/cosmo_theme.dart';
@@ -35,7 +34,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
   }
 
   void _prepareQuestion() {
-    final bank = missionBank(kind, mode);
+    final bank = ref.read(missionsViewModelProvider.notifier).questionsFor(kind, mode);
     final key = '${kind.name}-$mode';
     final previous = _previousQuestions[key];
     final candidates = bank.where((m) => m.id != previous).toList();
@@ -85,12 +84,12 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
       setState(() => status = 'Select an answer first.');
       return;
     }
-    if (!checkMission(currentMission, answer)) {
+    if (!ref.read(missionsViewModelProvider.notifier).checkAnswer(currentMission, answer)) {
       setState(() => status = 'Not quite! Review the planet facts and try again.');
       return;
     }
-    final user = ref.read(authStateProvider).value;
-    if (user == null) {
+    final signedIn = ref.read(missionSignedInProvider);
+    if (!signedIn) {
       setState(() => status = 'Correct! Great exploring! Sign in to earn ranked points.');
       return;
     }
@@ -114,12 +113,12 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authStateProvider).value;
+    final signedIn = ref.watch(missionSignedInProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
       children: [
         CosmoHeader('Space Missions',
-          subtitle: user == null ? 'Practice mode · Sign in for points' : 'Earn verified space points',
+          subtitle: !signedIn ? 'Practice mode · Sign in for points' : 'Earn verified space points',
           trailing: IconButton(
             tooltip: 'Leaderboard',
             onPressed: () => context.go('/leaderboard'),
@@ -127,9 +126,19 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
           ),
         ),
         ModeSwitch(mode: mode, onChanged: (m) {
-          ref.read(learningModeProvider.notifier).set(m);
+          ref.read(missionsViewModelProvider.notifier).setLearningMode(m);
           _switch(kind, m);
         }),
+        const SizedBox(height: 10),
+        GlassCard(onTap:()=>context.go('/questions'),child:const Row(children:[
+          Icon(Icons.psychology_alt_outlined,color:CosmoColors.cyan),
+          SizedBox(width:10),
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('Discovery Questions',style:TextStyle(fontWeight:FontWeight.bold)),
+            Text('Easy → medium → hard · offline practice',
+              style:TextStyle(fontSize:11,color:CosmoColors.muted)),
+          ])),Icon(Icons.chevron_right),
+        ])),
         const SizedBox(height: 12),
         Wrap(spacing: 7, children: [
           for (final m in MissionKind.values)
@@ -157,7 +166,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
               Expanded(child: Text(
                 kind == MissionKind.order
                     ? 'Planet order challenge'
-                    : '${missionBank(kind, mode).length} questions in this level',
+                    : '${ref.read(missionsViewModelProvider.notifier).questionsFor(kind, mode).length} questions in this level',
                 style: const TextStyle(color: CosmoColors.cyan, fontSize: 11),
               )),
               TextButton.icon(
@@ -220,6 +229,20 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
                 ],
               ),
             ] else ...[
+              if (kind == MissionKind.orbit) ...[
+                const Text('Drag the spacecraft onto the correct planetary orbit (or tap a planet):',
+                  style: TextStyle(fontSize:12,color:CosmoColors.cyan)),
+                const SizedBox(height:10),
+                Center(child:Draggable<String>(
+                  data:'spacecraft',
+                  feedback:const Material(color:Colors.transparent,
+                    child:Icon(Icons.rocket_launch,color:CosmoColors.amber,size:44)),
+                  childWhenDragging:const Icon(Icons.rocket_launch_outlined,
+                    color:CosmoColors.muted,size:34),
+                  child:const Icon(Icons.rocket_launch,color:CosmoColors.amber,size:42),
+                )),
+                const SizedBox(height:12),
+              ],
               const Text('Select your answer:',
                 style: TextStyle(fontSize: 12, color: CosmoColors.cyan)),
               const SizedBox(height: 8),
@@ -236,12 +259,21 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
                       padding: const EdgeInsets.all(7),
                       borderColor: option == selected ? CosmoColors.amber : null,
                       onTap: () => setState(() { selected = option; status = ''; }),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          PlanetOrb(name: option, diameter: 40),
-                          Text(option, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                        ],
+                      child: DragTarget<String>(
+                        onWillAcceptWithDetails:(details)=>kind==MissionKind.orbit && details.data=='spacecraft',
+                        onAcceptWithDetails:(_)=>setState(() {selected=option;status='';}),
+                        builder:(context,candidates,rejected)=>Column(
+                          mainAxisAlignment:MainAxisAlignment.center,
+                          children:[
+                            Container(
+                              padding:const EdgeInsets.all(3),
+                              decoration:BoxDecoration(shape:BoxShape.circle,
+                                border:Border.all(color:candidates.isNotEmpty
+                                  ? CosmoColors.amber : CosmoColors.cyan.withValues(alpha:.25))),
+                              child:PlanetOrb(name:option,diameter:40)),
+                            Text(option,style:const TextStyle(fontSize:12,fontWeight:FontWeight.bold)),
+                          ],
+                        ),
                       ),
                     ),
                 ],

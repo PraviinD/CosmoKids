@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
 import '../view_models/auth_view_model.dart';
 import '../../core/widgets/cosmo_theme.dart';
 import '../../core/widgets/planet_orb.dart';
@@ -29,7 +28,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>{
     FocusScope.of(context).unfocus();
     try{
       final vm=ref.read(authViewModelProvider.notifier);
-      if(registering){await vm.signUp(email.text,password.text,nickname.text,ref.read(learningModeProvider));}
+      if(registering){await vm.signUp(email.text,password.text,nickname.text,ref.read(authFormViewModelProvider).mode);}
       else {await vm.signIn(email.text,password.text);}
       if(mounted){
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Welcome to CosmoKids!')));
@@ -43,8 +42,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen>{
   }
   @override Widget build(BuildContext context){
     final busy=ref.watch(authViewModelProvider).isLoading;
-    final ready=ref.watch(firebaseReadyProvider);
-    final mode=ref.watch(learningModeProvider);
+    final form=ref.watch(authFormViewModelProvider);
+    final ready=form.ready;
+    final mode=form.mode;
     return Scaffold(body:SpaceBackground(child:Center(child:SingleChildScrollView(
       padding:const EdgeInsets.all(24),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:420),child:Form(key:formKey,
         child:Column(children:[
@@ -58,7 +58,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>{
           if(registering)...[
             const SizedBox(height:12),TextFormField(controller:nickname,maxLength:20,
               decoration:const InputDecoration(labelText:'Public nickname (not your real name)',prefixIcon:Icon(Icons.person_outline)),
-              validator:(v)=>RegExp(r'^[A-Za-z0-9 _-]{2,20}$').hasMatch(v?.trim()??'')?null:'Use 2–20 letters or numbers.'),
+              validator:(v)=>RegExp(r'^[A-Za-z0-9][A-Za-z0-9 _-]{0,18}[A-Za-z0-9]$').hasMatch(v?.trim()??'')?null:'Use 2–20 letters or numbers.'),
           ],
           const SizedBox(height:12),TextFormField(controller:email,keyboardType:TextInputType.emailAddress,autofillHints:const [AutofillHints.email],
             decoration:const InputDecoration(labelText:'Email',prefixIcon:Icon(Icons.email_outlined)),
@@ -67,7 +67,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>{
             decoration:InputDecoration(labelText:'Password',prefixIcon:const Icon(Icons.lock_outline),
               suffixIcon:IconButton(onPressed:()=>setState(()=>obscure=!obscure),icon:Icon(obscure?Icons.visibility:Icons.visibility_off))),
             validator:(v)=>(v??'').length>=6?null:'Enter at least 6 characters.'),
-          const SizedBox(height:15),ModeSwitch(mode:mode,onChanged:(v)=>ref.read(learningModeProvider.notifier).set(v)),
+          const SizedBox(height:15),ModeSwitch(mode:mode,onChanged:(v)=>ref.read(authViewModelProvider.notifier).setMode(v)),
           if(registering) CheckboxListTile(
             value:adultConfirmed,
             title:const Text('I am an adult managing this learning account',style:TextStyle(fontSize:13)),
