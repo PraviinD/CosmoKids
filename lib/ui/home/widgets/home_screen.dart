@@ -3,12 +3,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../view_models/home_view_model.dart';
 import '../../core/widgets/cosmo_theme.dart';
-import '../../core/widgets/planet_orb.dart';
+import 'daily_discovery_card.dart';
+import '../view_models/daily_discovery_view_model.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
-  @override Widget build(BuildContext context,WidgetRef ref){
+  @override ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
+  @override void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+  @override void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+  @override void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(dailyDiscoveryViewModelProvider.notifier).refresh();
+    }
+  }
+  @override Widget build(BuildContext context) {
     final home=ref.watch(homeViewModelProvider);
+    final discovery=ref.watch(dailyDiscoveryViewModelProvider);
     return ListView(padding:const EdgeInsets.fromLTRB(20,20,20,32),children:[
       Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         const Text('Welcome to space',style:TextStyle(color:CosmoColors.muted,fontSize:12)),
@@ -17,20 +36,8 @@ class HomeScreen extends ConsumerWidget {
         const Icon(Icons.stars_rounded,color:CosmoColors.amber,size:20),const SizedBox(width:5),
         Text(!home.signedIn?'Practice':'Space Crew',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:12)),
       ]))]),const SizedBox(height:20),
-      Container(height:184,decoration:BoxDecoration(borderRadius:BorderRadius.circular(28),
-        gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
-          colors:[Color(0xff6335da),Color(0xffcb39c5),Color(0xffef8d35)])),
-        child:Stack(children:[
-          Positioned(right:-32,bottom:-25,child:Transform.rotate(angle:-.24,child:const PlanetOrb(name:'Jupiter',diameter:160))),
-          Positioned(left:20,top:20,right:145,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            const Text('FEATURED PLANET',style:TextStyle(fontSize:11,fontWeight:FontWeight.w900,letterSpacing:1.5)),
-            const SizedBox(height:6),const Text('Jupiter',style:TextStyle(fontSize:32,fontWeight:FontWeight.w900)),
-            const SizedBox(height:6),const Text('The giant with a storm bigger than Earth!',style:TextStyle(fontSize:13)),
-            const SizedBox(height:14),
-            FilledButton(onPressed:()=>context.go('/planet/Jupiter'),
-              style:FilledButton.styleFrom(backgroundColor:Colors.white,foregroundColor:const Color(0xff652bd0)),
-              child:const Text('Explore →',style:TextStyle(fontWeight:FontWeight.w900))),
-          ]))])),
+      DailyDiscoveryCard(item: discovery,
+        onDiscover: () => context.go('/discovery/${discovery.id}')),
       const SizedBox(height:20),
       Text('Your space station',style:Theme.of(context).textTheme.titleLarge),
       const SizedBox(height:12),

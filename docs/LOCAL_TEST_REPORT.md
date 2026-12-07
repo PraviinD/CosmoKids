@@ -1,3 +1,5 @@
+> This file is a historical December 4 report. For the new December 6 client changes, see `docs/APPLY_DEC6_FIX.md` and `docs/DAILY_DISCOVERY.md`. Old "requires Windows" sections refer to the prior patch.
+
 # Automated tests actually run here — December 4, 2026
 
 **Environment:** Node.js 22.16.0, Python 3, Java 21. Flutter SDK, Dart SDK, Firebase CLI, Android SDK and npm registry connectivity are unavailable in this environment.

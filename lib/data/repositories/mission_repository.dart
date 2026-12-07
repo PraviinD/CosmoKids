@@ -1,21 +1,28 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import '../../domain/models/mission.dart';
 import '../../domain/models/score.dart';
+import '../services/mission_function_service.dart';
 
 class MissionRepository {
-  MissionRepository({required this.ready});
+  MissionRepository({required this.ready, MissionFunctionService? service})
+      : _service = service ?? MissionFunctionService();
+
   final bool ready;
-  // The server independently checks the answer, awards each mission only once,
-  // and writes totals via Admin SDK. The client never sets its own points.
-  Future<MissionResult> submit(MissionKind kind,String mode,String questionId,List<String> answer) async {
+  final MissionFunctionService _service;
+
+  // The server independently checks answers and awards each mission once.
+  Future<MissionResult> submit(
+      MissionKind kind, String mode, String questionId, List<String> answer) async {
     if (!ready) throw StateError('Connect Firebase to earn ranked points.');
-    final result = await FirebaseFunctions.instanceFor(region:'us-central1')
-      .httpsCallable('submitMission').call<Map<String,dynamic>>({
-        'missionId':kind.name,'mode':mode,'questionId':questionId,'answer':answer,
-      });
-    final data=result.data;
-    return MissionResult(correct:data['correct']==true,
-      earned:(data['earned'] as num?)?.toInt() ?? 0,
-      alreadyCompleted:data['alreadyCompleted']==true);
+    final data = await _service.submitMission(
+      missionId: kind.name,
+      mode: mode,
+      questionId: questionId,
+      answer: answer,
+    );
+    return MissionResult(
+      correct: data['correct'] == true,
+      earned: (data['earned'] as num?)?.toInt() ?? 0,
+      alreadyCompleted: data['alreadyCompleted'] == true,
+    );
   }
 }

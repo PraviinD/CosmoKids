@@ -2,6 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/universe.dart';
 import '../../../data/repositories/providers.dart';
 
+class BuilderCloudState {
+  const BuilderCloudState({required this.ready, required this.signedIn});
+  final bool ready;
+  final bool signedIn;
+}
+
+final builderCloudStateProvider = Provider<BuilderCloudState>((ref) =>
+    BuilderCloudState(
+      ready: ref.watch(firebaseReadyProvider),
+      signedIn: ref.watch(authStateProvider).value != null,
+    ));
+
 class BuilderViewModel extends Notifier<Universe> {
   @override Universe build() => const Universe(id:'',title:'My Universe',planets:[]);
   void reset() => state=const Universe(id:'',title:'My Universe',planets:[]);

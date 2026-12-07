@@ -1,21 +1,29 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../domain/models/auth_identity.dart';
+import '../services/firebase_auth_service.dart';
 
 class AuthRepository {
-  AuthRepository({required this.ready});
-  final bool ready;
-  Stream<User?> authChanges() => ready
-      ? FirebaseAuth.instance.authStateChanges() : Stream<User?>.value(null);
-  User? get currentUser => ready ? FirebaseAuth.instance.currentUser : null;
+  AuthRepository({required this.ready, FirebaseAuthService? service})
+      : _service = service ?? FirebaseAuthService();
 
-  Future<UserCredential> signIn(String email, String password) async {
+  final bool ready;
+  final FirebaseAuthService _service;
+
+  Stream<AuthIdentity?> authChanges() => ready
+      ? _service.authChanges()
+      : Stream<AuthIdentity?>.value(null);
+  AuthIdentity? get currentUser => ready ? _service.currentUser : null;
+
+  Future<AuthIdentity?> signIn(String email, String password) async {
     if (!ready) throw StateError('Connect Firebase before signing in.');
-    return FirebaseAuth.instance.signInWithEmailAndPassword(email: email.trim(),password:password);
+    return _service.signIn(email.trim(), password);
   }
-  Future<UserCredential> signUp(String email, String password) async {
+
+  Future<AuthIdentity?> signUp(String email, String password) async {
     if (!ready) throw StateError('Connect Firebase before creating an account.');
-    return FirebaseAuth.instance.createUserWithEmailAndPassword(email:email.trim(),password:password);
+    return _service.signUp(email.trim(), password);
   }
+
   Future<void> signOut() async {
-    if (ready) await FirebaseAuth.instance.signOut();
+    if (ready) await _service.signOut();
   }
 }

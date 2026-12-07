@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
+import '../../auth/view_models/profile_view_model.dart';
 import '../view_models/planet_view_model.dart';
 
 import '../../core/widgets/cosmo_theme.dart';
@@ -23,7 +23,16 @@ class PlanetScreen extends ConsumerWidget {
       Text(planet.name,style:Theme.of(context).textTheme.headlineLarge,textAlign:TextAlign.center),
       Text(planet.kind,style:const TextStyle(color:CosmoColors.muted),textAlign:TextAlign.center),
       const SizedBox(height:18),
-      ModeSwitch(mode:mode,onChanged:(v)=>ref.read(learningModeProvider.notifier).set(v)),
+      ModeSwitch(mode:mode,onChanged:(v) async {
+        try {
+          await ref.read(profileViewModelProvider.notifier).changeMode(v);
+        } catch (error) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not save learning mode: $error')));
+          }
+        }
+      }),
       const SizedBox(height:18),
       Text(mode=='junior'?planet.descriptionJunior:planet.descriptionExplorer,
         style:const TextStyle(fontSize:16,height:1.45),textAlign:TextAlign.center),

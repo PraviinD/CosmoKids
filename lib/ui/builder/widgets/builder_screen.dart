@@ -2,7 +2,6 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../data/repositories/providers.dart';
 import '../../../domain/models/universe.dart';
 import '../../../game/universe_game.dart';
 import '../view_models/builder_view_model.dart';
@@ -30,12 +29,13 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
     }
   }
   Future<void> _load(String id) async {
-    final user=ref.read(authStateProvider).value;
-    if(user==null){if(mounted) setState(()=>loading=false);return;}
+    if (!ref.read(builderCloudStateProvider).signedIn) {
+      if (mounted) setState(() => loading = false);
+      return;
+    }
     try {
       final universe=await ref.read(builderViewModelProvider.notifier).loadById(id);
       if(universe!=null && mounted){
-        ref.read(builderViewModelProvider.notifier).load(universe);
         title.text=universe.title;
         setState(()=>selectedId=universe.planets.isNotEmpty?universe.planets.first.id:null);
       }
@@ -47,15 +47,14 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
   Future<void> _save() async {
     final vm=ref.read(builderViewModelProvider.notifier);
     vm.rename(title.text);
-    final universe=ref.read(builderViewModelProvider);
-    final validation=validateUniverse(universe);
+    final validation=vm.validationError;
     if(validation!=null){_message(validation);return;}
-    if (!ref.read(firebaseReadyProvider)) {
+    final cloud = ref.read(builderCloudStateProvider);
+    if (!cloud.ready) {
       _message('Cloud saving needs Firebase setup. You can continue exploring offline.');
       return;
     }
-    final user=ref.read(authStateProvider).value;
-    if(user==null){
+    if (!cloud.signedIn) {
       _message('Sign in as an adult to save your creation.');
       // Keep the current draft on this page. The adult can sign in from Profile.
       return;
@@ -88,6 +87,7 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
   }
   @override Widget build(BuildContext context){
     final u=ref.watch(builderViewModelProvider);
+    final cloud=ref.watch(builderCloudStateProvider);
     game.planets=u.planets;
     game.running=playing&&!MediaQuery.disableAnimationsOf(context);
     final p=u.planets.where((p)=>p.id==selectedId).firstOrNull;
@@ -163,7 +163,7 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
       CosmoButton(label:saving?'Saving…':'Save Universe',icon:Icons.save_alt,color:Colors.blue,
         onPressed:saving?null:_save),
       const SizedBox(height:10),
-      if (!ref.watch(firebaseReadyProvider))
+      if (!cloud.ready)
         const Padding(
           padding:EdgeInsets.only(bottom:8),
           child:Text('Visitor mode: configure Firebase and sign in to save universes.',

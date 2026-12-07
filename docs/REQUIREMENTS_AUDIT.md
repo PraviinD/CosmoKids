@@ -1,3 +1,5 @@
+> **December 6 follow-up:** a new client-only change set introduces Firebase Auth, Firestore and Cloud Function services; a 35-object offline Daily Space Discovery; a responsive featured card; a detail route; mission question/submission state in a ViewModel; and profile-aware learning mode selection. The original tests and deployed Firebase services remain historical evidence only. The revised client is **NOT yet Flutter-analyzed, tested or release-built on Windows**. See `docs/APPLY_DEC6_FIX.md`. This follow-up takes precedence over any December 4 "pending" statement about this new client code.
+
 # COMP 4768 course-project requirements — CosmoKids source review
 
 Source documents: the supplied `Course Project.pdf` (Fall 2026), approved `CosmoKids_COMP4768_Project_Proposal.pdf`, Lecture 11 MVVM rules, previous demo screenshots and the uploaded Dec. 4 project ZIP. This is a best-effort assessment, not a guaranteed grade. **All newly changed Flutter code must be retested.**
