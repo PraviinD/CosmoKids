@@ -8,6 +8,7 @@ import '../ui/explore/widgets/solar_screen.dart';
 import '../ui/explore/widgets/planet_screen.dart';
 import '../ui/builder/widgets/builder_screen.dart';
 import '../ui/universes/widgets/universes_screen.dart';
+import '../ui/universes/widgets/universe_passport_screen.dart';
 import '../ui/auth/widgets/sign_in_screen.dart';
 import '../ui/auth/widgets/profile_screen.dart';
 import '../ui/missions/widgets/missions_screen.dart';
@@ -24,6 +25,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path:'/builder',builder:(_,_)=>const BuilderScreen()),
       GoRoute(path:'/builder/:id',builder:(_,s)=>BuilderScreen(universeId:s.pathParameters['id'])),
       GoRoute(path:'/universes',builder:(_,_)=>const UniversesScreen()),
+      GoRoute(path:'/passport/:id',builder:(_,s)=>UniversePassportScreen(universeId:s.pathParameters['id']??'')),
       GoRoute(path:'/missions',builder:(_,_)=>const MissionsScreen()),
       GoRoute(path:'/questions',builder:(_,_)=>const SolarQuestionsScreen()),
       GoRoute(path:'/leaderboard',builder:(_,_)=>const LeaderboardScreen()),
@@ -43,7 +45,7 @@ class CosmoShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final index = (path == '/' || path.startsWith('/discovery')) ? 0
       : (path.startsWith('/solar') || path.startsWith('/planet')) ? 1
-      : (path.startsWith('/builder') || path.startsWith('/universes')) ? 2
+      : (path.startsWith('/builder') || path.startsWith('/universes') || path.startsWith('/passport')) ? 2
       : (path.startsWith('/missions') || path.startsWith('/leaderboard') || path.startsWith('/questions')) ? 3 : 4;
     const routes = ['/', '/solar', '/builder', '/missions', '/profile'];
     return Scaffold(
