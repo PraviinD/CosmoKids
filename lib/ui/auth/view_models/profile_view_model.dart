@@ -18,8 +18,14 @@ final profilePageViewModelProvider=Provider<ProfilePageState>((ref){
 class ProfileViewModel extends AsyncNotifier<void> {
   @override Future<void> build() async {}
   Future<void> changeMode(String newMode) async {
+    final previous = ref.read(learningModeProvider);
     ref.read(learningModeProvider.notifier).set(newMode);
-    await updateMode(newMode);
+    try {
+      await updateMode(newMode);
+    } catch (_) {
+      ref.read(learningModeProvider.notifier).set(previous);
+      rethrow;
+    }
   }
   Future<void> updateMode(String newMode) async {
     final user=ref.read(authStateProvider).value;

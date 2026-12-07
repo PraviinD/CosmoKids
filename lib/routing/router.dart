@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../ui/core/widgets/cosmo_theme.dart';
 import '../ui/home/widgets/home_screen.dart';
+import '../ui/home/widgets/discovery_detail_screen.dart';
 import '../ui/explore/widgets/solar_screen.dart';
 import '../ui/explore/widgets/planet_screen.dart';
 import '../ui/builder/widgets/builder_screen.dart';
@@ -17,6 +18,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router=GoRouter(initialLocation:'/',routes:[
     ShellRoute(builder:(context,state,child)=>CosmoShell(path:state.uri.path,child:child),routes:[
       GoRoute(path:'/',builder:(_,_)=>const HomeScreen()),
+      GoRoute(path:'/discovery/:id',builder:(_,s)=>DiscoveryDetailScreen(id:s.pathParameters['id']??'')),
       GoRoute(path:'/solar',builder:(_,_)=>const SolarScreen()),
       GoRoute(path:'/planet/:name',builder:(_,s)=>PlanetScreen(name:s.pathParameters['name']??'Earth')),
       GoRoute(path:'/builder',builder:(_,_)=>const BuilderScreen()),
@@ -39,7 +41,7 @@ class CosmoShell extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final index = path == '/' ? 0
+    final index = (path == '/' || path.startsWith('/discovery')) ? 0
       : (path.startsWith('/solar') || path.startsWith('/planet')) ? 1
       : (path.startsWith('/builder') || path.startsWith('/universes')) ? 2
       : (path.startsWith('/missions') || path.startsWith('/leaderboard') || path.startsWith('/questions')) ? 3 : 4;

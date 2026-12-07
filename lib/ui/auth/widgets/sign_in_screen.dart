@@ -58,15 +58,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen>{
           if(registering)...[
             const SizedBox(height:12),TextFormField(controller:nickname,maxLength:20,
               decoration:const InputDecoration(labelText:'Public nickname (not your real name)',prefixIcon:Icon(Icons.person_outline)),
-              validator:(v)=>RegExp(r'^[A-Za-z0-9][A-Za-z0-9 _-]{0,18}[A-Za-z0-9]$').hasMatch(v?.trim()??'')?null:'Use 2–20 letters or numbers.'),
+              validator:ref.read(authViewModelProvider.notifier).validateNickname),
           ],
           const SizedBox(height:12),TextFormField(controller:email,keyboardType:TextInputType.emailAddress,autofillHints:const [AutofillHints.email],
             decoration:const InputDecoration(labelText:'Email',prefixIcon:Icon(Icons.email_outlined)),
-            validator:(v)=>(v??'').contains('@')?null:'Enter an email address.'),
+            validator:ref.read(authViewModelProvider.notifier).validateEmail),
           const SizedBox(height:12),TextFormField(controller:password,obscureText:obscure,
             decoration:InputDecoration(labelText:'Password',prefixIcon:const Icon(Icons.lock_outline),
               suffixIcon:IconButton(onPressed:()=>setState(()=>obscure=!obscure),icon:Icon(obscure?Icons.visibility:Icons.visibility_off))),
-            validator:(v)=>(v??'').length>=6?null:'Enter at least 6 characters.'),
+            validator:ref.read(authViewModelProvider.notifier).validatePassword),
           const SizedBox(height:15),ModeSwitch(mode:mode,onChanged:(v)=>ref.read(authViewModelProvider.notifier).setMode(v)),
           if(registering) CheckboxListTile(
             value:adultConfirmed,

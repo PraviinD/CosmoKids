@@ -10,6 +10,7 @@ Individual COMP 4768 course project (Fall 2026) for Android, Flutter and Firebas
 - **Missions:** drag-to-reorder planets; Match facts; Orbit mission with a draggable spacecraft or accessible tap selection. Junior/Explorer difficulties.
 - **Accounts:** email/password Firebase Authentication, adult self-attestation checkbox, nickname profile and persistent learning-mode setting.
 - **Verified Leaderboard:** server-owned answer validation through `submitMission`, transactional one-time points per mission and difficulty, pseudonyms only. Never writes points from Flutter.
+- **Daily Space Discovery (additional offline content):** a different curated space object on each local calendar date: planets, moons, comets, stars, galaxies, nebulae, dwarf planets, asteroids and more. Includes a responsive home card and dedicated Junior/Explorer detail screen. Facts have NASA source links; illustrations are not actual astronomical photos.
 - **Discovery Questions (additional unranked practice):** 30 AI-assisted, fact-reviewed offline Solar System questions. Difficulty automatically progresses easy → medium → hard after correct answers. There is **no live AI API request or API key**; practice does not award ranked points.
 
 The **optional** proposal items “Ask Cosmo AI assistant” (live OpenAI integration) and “Universe Passport” are *not implemented*. Do not claim them as complete features in the video. Using an offline, AI-assisted question bank is not equivalent to integrating a live model.
@@ -20,14 +21,14 @@ The **optional** proposal items “Ask Cosmo AI assistant” (live OpenAI integr
 |---|---|
 | `lib/ui/<feature>/widgets` | Views: UI, simple gestures, animations, navigation |
 | `lib/ui/<feature>/view_models` | Riverpod ViewModels, displayed state and commands |
-| `lib/data/repositories` | All data access, including Firestore, Auth, curated facts/missions and practice question bank |
-| `lib/data/services` | Local astronomy content provider |
+| `lib/data/repositories` | App data ownership, validation and conversion of raw service results into domain models; bundled facts/missions and question bank |
+| `lib/data/services` | Firebase Auth, Firestore and Cloud Functions SDK boundaries, and planet catalog service |
 | `lib/domain/models` | Data models and validation |
 | `lib/game` | Independently learned Flame animation |
 | `lib/routing` | `go_router` navigation |
 | `functions` | JavaScript Firebase Cloud Function, trusted scoring and security tests |
 
-There are no Firebase package imports under `lib/ui`. The old direct UI-to-repository provider accesses have been moved behind dedicated page ViewModels where applicable. See `docs/REQUIREMENTS_AUDIT.md` for an honest assessment and `docs/SECURITY_AUDIT.md` for remaining security risks.
+There are no Firebase package imports under `lib/ui` or `lib/data/repositories`. Firebase SDK operations are isolated in `lib/data/services` (with initial Firebase setup in `main.dart` and the generated `firebase_options.dart`). The mission view owns question selection, answers and submission status in its ViewModel. Home and daily discovery use separate ViewModels. See `docs/REQUIREMENTS_AUDIT.md` for an honest assessment and `docs/SECURITY_AUDIT.md` for remaining security risks.
 
 ## Firebase configuration
 
@@ -45,17 +46,17 @@ The existing `google-services.json` and `lib/firebase_options.dart` contain publ
 
 1. Install Flutter and Android SDK, Java 21, Node.js 22, Firebase CLI. Check `flutter doctor` and `node -v`.
 2. From this project root run `flutter pub get`, `flutter analyze`, `flutter test`.
-3. Refresh backend dependencies: `cd functions; npm install; npm test; npm audit --omit=dev; cd ..`. The old, vulnerability-affected npm lockfile has been removed intentionally; **check and commit the regenerated** `functions/package-lock.json`.
+3. Check backend tests and dependencies: `cd functions; npm ci; npm test; npm audit --omit=dev; cd ..`. Keep the committed `functions/package-lock.json` synchronized with `package.json`.
 4. Run local Firestore tests before deployment: `firebase emulators:exec --only firestore --project cosmokids-728e1 'node --test functions/firestore-rules-check.cjs'`.
 5. Fix any errors; ensure the Android app works in the Pixel 9a emulator using `flutter run`.
-6. After testing, explicitly deploy modified backend/rules if desired: `firebase deploy --only firestore:rules,functions:submitMission --project cosmokids-728e1`. This can use Blaze billing and should never run unintentionally.
+6. The December 4 Firebase Security Rules and `submitMission` backend were already deployed and live-tested by the student. **This client-only patch does not alter `firestore.rules` or `functions` and does not require redeployment**. Never deploy or change billing unintentionally.
 7. Run `flutter clean`, prepare the final repository ZIP according to the course brief, then run `flutter build apk --release` and test `build/app/outputs/flutter-apk/app-release.apk` on Android.
 
 The helper `scripts/verify_cosmokids.ps1` automates checks **without deploying**. Review and use a genuine Git feature branch/PR as described in `docs/APPLY_PATCH.md`.
 
 ## Important verification limits
 
-The source-patch environment has Node.js 22 and Python, but **does not have Flutter/Dart, the Android SDK, a Firebase CLI emulator, or access to npm's registry**. The provided JavaScript tests and static source checks have been executed here. The newly added Flutter tests, updated Firestore rules, updated Firebase SDKs and APK need to be verified on your Windows computer. Earlier in this project, the user demonstrated 12 passing Flutter tests, real Firebase CRUD, and a verified 50-point score; those results **precede** the new code changes and should not be presented as passing results for this new patch.
+The December 6 patch environment has Node.js 22 and Python but **no Flutter/Dart SDK, Android SDK or Android emulator**. All 13 unchanged JavaScript backend tests and the Python static audit pass here. The newly added Flutter tests and the client release APK **have not been built in this patch environment**; run `flutter analyze`, `flutter test`, and `flutter build apk --release` on Windows. The student confirmed the previous `main` release APK installed and worked on Android; that verification predates the latest client refactor.
 
 ## Grading reminders
 

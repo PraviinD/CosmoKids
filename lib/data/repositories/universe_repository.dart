@@ -1,32 +1,34 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/models/universe.dart';
+import '../services/firestore_service.dart';
 
 class UniverseRepository {
-  UniverseRepository({required this.ready});
+  UniverseRepository({required this.ready, FirestoreService? service})
+      : _service = service ?? FirestoreService();
   final bool ready;
-  CollectionReference<Map<String,dynamic>> _col(String uid) =>
-    FirebaseFirestore.instance.collection('users').doc(uid).collection('universes');
+  final FirestoreService _service;
+
   Stream<List<Universe>> watchAll(String uid) {
     if (!ready) return Stream.value([]);
-    return _col(uid).orderBy('updatedAt',descending:true).snapshots().map((snapshot) =>
-      snapshot.docs.map((doc) => Universe.fromMap(doc.id,doc.data())).toList());
+    return _service.watchUniverses(uid).map((records) => [
+          for (final record in records) Universe.fromMap(record.id, record.data),
+        ]);
   }
-  Future<Universe?> get(String uid,String id) async {
+
+  Future<Universe?> get(String uid, String id) async {
     if (!ready) throw StateError('Cloud is unavailable.');
-    final doc=await _col(uid).doc(id).get();
-    return doc.exists ? Universe.fromMap(doc.id,doc.data()!) : null;
+    final record = await _service.getUniverse(uid, id);
+    return record == null ? null : Universe.fromMap(record.id, record.data);
   }
-  Future<String> save(String uid,Universe universe) async {
-    final validation=validateUniverse(universe);
-    if (validation!=null) throw ArgumentError(validation);
+
+  Future<String> save(String uid, Universe universe) async {
+    final validation = validateUniverse(universe);
+    if (validation != null) throw ArgumentError(validation);
     if (!ready) throw StateError('Cloud is unavailable.');
-    final doc=universe.id.isEmpty ? _col(uid).doc() : _col(uid).doc(universe.id);
-    await doc.set({...universe.toMap(), 'updatedAt':FieldValue.serverTimestamp()},
-      SetOptions(merge:true));
-    return doc.id;
+    return _service.saveUniverse(uid, universe.id, universe.toMap());
   }
-  Future<void> delete(String uid,String universeId) async {
+
+  Future<void> delete(String uid, String universeId) async {
     if (!ready) throw StateError('Cloud is unavailable.');
-    await _col(uid).doc(universeId).delete();
+    await _service.deleteUniverse(uid, universeId);
   }
 }

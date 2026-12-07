@@ -33,6 +33,23 @@ firebase_import=re.compile(r"import\s+['\"]package:(?:firebase_|cloud_firestore|
 verify(not any(firebase_import.search(p.read_text(encoding='utf8')) for p in ui_dart),
        'No Firebase imports under lib/ui/')
 
+# The source files deliberately keep all Firebase SDK contact within services.
+repos=list((ROOT/'lib/data/repositories').glob('*.dart'))
+verify(not any(re.search(r"import\s+['\"]package:(?:firebase_auth|cloud_firestore|cloud_functions)",
+    p.read_text(encoding='utf8')) for p in repos),
+    'Repositories do not import Firebase SDK packages')
+verify(not any(name in p.read_text(encoding='utf8') for p in repos
+    for name in ('FirebaseAuth.instance', 'FirebaseFirestore.instance', 'FirebaseFunctions.instance')),
+    'Repositories do not directly instantiate Firebase SDKs')
+for filename in ('firebase_auth_service.dart', 'firestore_service.dart', 'mission_function_service.dart'):
+    verify((ROOT/'lib/data/services'/filename).exists(), f'Firebase service exists: {filename}')
+verify((ROOT/'lib/ui/home/widgets/discovery_detail_screen.dart').exists(),
+       'Daily discovery has its own detail screen')
+verify('/discovery/:id' in (ROOT/'lib/routing/router.dart').read_text(encoding='utf8'),
+       'Daily discovery has an app route')
+verify('Jupiter' not in (ROOT/'lib/ui/home/widgets/home_screen.dart').read_text(encoding='utf8'),
+       'Home no longer hard-codes Jupiter')
+
 # Check local relative Dart imports resolve. Flutter package imports are external.
 missing=[]
 for path in (ROOT/'lib').rglob('*.dart'):

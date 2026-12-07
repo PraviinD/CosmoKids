@@ -1,8 +1,12 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../domain/models/auth_identity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/universe.dart';
 import '../../domain/models/score.dart';
 import '../services/planet_catalog_service.dart';
+import '../services/firebase_auth_service.dart';
+import '../services/firestore_service.dart';
+import '../services/mission_function_service.dart';
+import 'space_discovery_repository.dart';
 import 'auth_repository.dart';
 import 'planet_catalog_repository.dart';
 import 'mission_repository.dart';
@@ -13,18 +17,27 @@ import 'score_repository.dart';
 import 'solar_question_repository.dart';
 
 final firebaseReadyProvider = Provider<bool>((ref) => false);
-final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(ready:ref.watch(firebaseReadyProvider)));
-final profileRepositoryProvider = Provider<ProfileRepository>((ref) => ProfileRepository(ready:ref.watch(firebaseReadyProvider)));
-final universeRepositoryProvider = Provider<UniverseRepository>((ref) => UniverseRepository(ready:ref.watch(firebaseReadyProvider)));
+final firebaseAuthServiceProvider = Provider<FirebaseAuthService>((ref) => FirebaseAuthService());
+final firestoreServiceProvider = Provider<FirestoreService>((ref) => FirestoreService());
+final missionFunctionServiceProvider = Provider<MissionFunctionService>((ref) => MissionFunctionService());
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(
+  ready: ref.watch(firebaseReadyProvider), service: ref.watch(firebaseAuthServiceProvider)));
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) => ProfileRepository(
+  ready: ref.watch(firebaseReadyProvider), service: ref.watch(firestoreServiceProvider)));
+final universeRepositoryProvider = Provider<UniverseRepository>((ref) => UniverseRepository(
+  ready: ref.watch(firebaseReadyProvider), service: ref.watch(firestoreServiceProvider)));
 final missionCatalogRepositoryProvider=Provider<MissionCatalogRepository>((ref)=>
   const MissionCatalogRepository());
-final missionRepositoryProvider = Provider<MissionRepository>((ref) => MissionRepository(ready:ref.watch(firebaseReadyProvider)));
-final scoreRepositoryProvider = Provider<ScoreRepository>((ref) => ScoreRepository(ready:ref.watch(firebaseReadyProvider)));
+final missionRepositoryProvider = Provider<MissionRepository>((ref) => MissionRepository(
+  ready: ref.watch(firebaseReadyProvider), service: ref.watch(missionFunctionServiceProvider)));
+final scoreRepositoryProvider = Provider<ScoreRepository>((ref) => ScoreRepository(
+  ready: ref.watch(firebaseReadyProvider), service: ref.watch(firestoreServiceProvider)));
 final planetCatalogServiceProvider = Provider<PlanetCatalogService>((ref) => const PlanetCatalogService());
 final planetCatalogRepositoryProvider = Provider<PlanetCatalogRepository>((ref) =>
   PlanetCatalogRepository(ref.watch(planetCatalogServiceProvider)));
 
-final authStateProvider = StreamProvider<User?>((ref) => ref.watch(authRepositoryProvider).authChanges());
+final authStateProvider = StreamProvider<AuthIdentity?>((ref) => ref.watch(authRepositoryProvider).authChanges());
 final profileProvider = StreamProvider<CosmoProfile?>((ref) async* {
   final user = await ref.watch(authStateProvider.future);
   if (user==null) {yield null;return;}
@@ -50,3 +63,6 @@ final learningModeProvider = NotifierProvider<LearningModeNotifier,String>(Learn
 
 final solarQuestionRepositoryProvider=Provider<SolarQuestionRepository>((ref)=>
   const SolarQuestionRepository());
+
+final spaceDiscoveryRepositoryProvider = Provider<SpaceDiscoveryRepository>((ref) =>
+    const SpaceDiscoveryRepository());
