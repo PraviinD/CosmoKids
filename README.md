@@ -13,7 +13,7 @@ Individual COMP 4768 course project (Fall 2026) for Android, Flutter and Firebas
 - **Daily Space Discovery (additional offline content):** a different curated space object on each local calendar date: planets, moons, comets, stars, galaxies, nebulae, dwarf planets, asteroids and more. Includes a responsive home card and dedicated Junior/Explorer detail screen. Facts have NASA source links; illustrations are not actual astronomical photos.
 - **Discovery Questions (additional unranked practice):** 30 AI-assisted, fact-reviewed offline Solar System questions. Difficulty automatically progresses easy → medium → hard after correct answers. There is **no live AI API request or API key**; practice does not award ranked points.
 
-The **optional** proposal items “Ask Cosmo AI assistant” (live OpenAI integration) and “Universe Passport” are *not implemented*. Do not claim them as complete features in the video. Using an offline, AI-assisted question bank is not equivalent to integrating a live model.
+**Optional Universe Passport:** Open **My Universes → View Passport** to see a read-only keepsake of a saved universe (star, planet count, and custom planet names/colours/settings). This uses the existing Universe data; no new Cloud Function, Firestore fields, or rules are needed. The optional **Ask Cosmo AI assistant** (live AI integration) is **not implemented**. The offline question bank is not a live AI API.
 
 ## Architecture
 

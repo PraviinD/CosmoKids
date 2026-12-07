@@ -16,7 +16,7 @@ Source documents: the supplied `Course Project.pdf` (Fall 2026), approved `Cosmo
 | Points and leaderboard | `submitMission` transaction + server answer keys; 50-point award, duplicate prevention and Firestore result shown | Previously deployed; updated code requires separate testing and redeployment |
 
 ### Added feature: AI-assisted Discovery Questions
-Thirty bundled, reviewed, easy→medium→hard questions with explanations. A correct answer unlocks the next question. This is an **offline and unranked** practice activity, not a live AI API or the proposed optional 'Ask Cosmo AI assistant'. There are no API keys in the Flutter code and no fabricated ranked points. This is an extra feature, not a substitute for any approved core feature. Optional Universe Passport is not implemented.
+Thirty bundled, reviewed, easy→medium→hard questions with explanations. A correct answer unlocks the next question. This is an **offline and unranked** practice activity, not a live AI API or the proposed optional 'Ask Cosmo AI assistant'. There are no API keys in the Flutter code and no fabricated ranked points. This is an extra feature, not a substitute for any approved core feature. Optional Universe Passport has been added as a read-only screen for saved universes (no changes to the underlying Firestore schema or Security Rules).
 
 ## Technical requirements
 

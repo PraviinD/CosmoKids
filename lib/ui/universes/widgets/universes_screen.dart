@@ -19,12 +19,16 @@ class UniversesScreen extends ConsumerWidget {
       ] else all.when(data:(items)=>Column(children:[
         if(items.isEmpty)const GlassCard(child:Text('You haven’t saved a universe yet. Try creating one!')),
         for(final u in items) Padding(padding:const EdgeInsets.only(bottom:11),child:GlassCard(
-          padding:const EdgeInsets.all(12),child:Row(children:[
+          padding:const EdgeInsets.all(12),child:Column(
+            crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            Row(children:[
             Container(width:70,height:64,decoration:BoxDecoration(color:const Color(0xff090923),borderRadius:BorderRadius.circular(16)),
               child:const Center(child:PlanetOrb(name:'Earth',diameter:38))),
             const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(u.title,style:const TextStyle(fontWeight:FontWeight.bold)),
+              Text(u.title,maxLines:1,overflow:TextOverflow.ellipsis,
+                style:const TextStyle(fontWeight:FontWeight.bold)),
               Text('${u.planets.length} planets · ${u.updatedAt?.toLocal().toString().split(' ').first??'Recently saved'}',
+                maxLines:1,overflow:TextOverflow.ellipsis,
                 style:const TextStyle(fontSize:11,color:CosmoColors.muted)),
             ])),
             PopupMenuButton<String>(onSelected:(action) async {
@@ -41,6 +45,12 @@ class UniversesScreen extends ConsumerWidget {
               }
             },itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Open / Edit')),
               PopupMenuItem(value:'delete',child:Text('Delete'))]),
+          ]),
+            Align(alignment:Alignment.centerRight,child:TextButton.icon(
+              onPressed:()=>context.go('/passport/${Uri.encodeComponent(u.id)}'),
+              icon:const Icon(Icons.menu_book_rounded,size:18,color:CosmoColors.amber),
+              label:const Text('View Passport'),
+            )),
           ]))),
       ]),loading:()=>const Center(child:CircularProgressIndicator()),
         error:(e,_)=>GlassCard(child:Text('Unable to load universes: $e'))),
