@@ -3,21 +3,35 @@ import '../../../domain/models/universe.dart';
 import '../../../data/repositories/providers.dart';
 
 class BuilderCloudState {
-  const BuilderCloudState({required this.ready, required this.signedIn});
+  const BuilderCloudState({required this.ready, required this.userId});
   final bool ready;
-  final bool signedIn;
+  final String? userId;
+  bool get signedIn => userId != null;
 }
 
 final builderCloudStateProvider = Provider<BuilderCloudState>((ref) =>
     BuilderCloudState(
       ready: ref.watch(firebaseReadyProvider),
-      signedIn: ref.watch(authStateProvider).value != null,
+      userId: ref.watch(signedInUidProvider),
     ));
 
 class BuilderViewModel extends Notifier<Universe> {
-  @override Universe build() => const Universe(id:'',title:'My Universe',planets:[]);
-  void reset() => state=const Universe(id:'',title:'My Universe',planets:[]);
-  void load(Universe universe) => state=universe;
+  static const _empty = Universe(id: '', title: 'My Universe', planets: []);
+  int _draftVersion = 0;
+
+  @override
+  Universe build() {
+    ref.listen<String?>(signedInUidProvider, (previous, next) {
+      // A visitor may sign in to save their draft. An owner's draft is private.
+      if (previous != null && previous != next) reset();
+    });
+    return _empty;
+  }
+
+  void reset() {
+    _draftVersion++;
+    state = _empty;
+  }
   void rename(String name) => state=state.copyWith(title:name);
   void addPlanet() {
     if (state.planets.length>=5) throw StateError('Maximum five planets per universe.');
@@ -36,19 +50,31 @@ class BuilderViewModel extends Notifier<Universe> {
   String? get validationError => validateUniverse(state);
 
   Future<Universe?> loadById(String id) async {
-    final user=ref.read(authStateProvider).value;
-    if(user==null) throw StateError('Sign in to open saved universes.');
-    final universe=await ref.read(universeRepositoryProvider).get(user.uid,id);
-    if(universe!=null) load(universe);
+    final requestRef = ref;
+    final uid = requestRef.read(signedInUidProvider);
+    if (uid == null) throw StateError('Sign in to open saved universes.');
+    final version = ++_draftVersion;
+    final universe = await requestRef.read(universeRepositoryProvider).get(uid, id);
+    if (!requestRef.mounted || version != _draftVersion ||
+        requestRef.read(signedInUidProvider) != uid) {
+      return null;
+    }
+    if (universe != null) state = universe;
     return universe;
   }
-  Future<String> saveToCloud(String title) async {
+  Future<String?> saveToCloud(String title) async {
     rename(title);
     final error=validateUniverse(state);
     if(error!=null)throw ArgumentError(error);
-    final user=ref.read(authStateProvider).value;
-    if(user==null)throw StateError('Sign in to save universes.');
-    final id=await ref.read(universeRepositoryProvider).save(user.uid,state);
+    final requestRef = ref;
+    final uid = requestRef.read(signedInUidProvider);
+    if (uid == null) throw StateError('Sign in to save universes.');
+    final version = _draftVersion;
+    final id = await requestRef.read(universeRepositoryProvider).save(uid, state);
+    if (!requestRef.mounted || version != _draftVersion ||
+        requestRef.read(signedInUidProvider) != uid) {
+      return null;
+    }
     state=state.copyWith(id:id);
     return id;
   }

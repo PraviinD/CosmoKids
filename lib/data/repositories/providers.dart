@@ -38,6 +38,8 @@ final planetCatalogRepositoryProvider = Provider<PlanetCatalogRepository>((ref) 
   PlanetCatalogRepository(ref.watch(planetCatalogServiceProvider)));
 
 final authStateProvider = StreamProvider<AuthIdentity?>((ref) => ref.watch(authRepositoryProvider).authChanges());
+final signedInUidProvider = Provider<String?>((ref) =>
+    ref.watch(authStateProvider.select((auth) => auth.value?.uid)));
 final profileProvider = StreamProvider<CosmoProfile?>((ref) async* {
   final user = await ref.watch(authStateProvider.future);
   if (user==null) {yield null;return;}
@@ -48,7 +50,11 @@ final myUniversesProvider = StreamProvider<List<Universe>>((ref) async* {
   if (user==null) {yield [];return;}
   yield* ref.watch(universeRepositoryProvider).watchAll(user.uid);
 });
-final leaderboardProvider = StreamProvider<List<ScoreEntry>>((ref) => ref.watch(scoreRepositoryProvider).top());
+final leaderboardProvider = StreamProvider.autoDispose<List<ScoreEntry>>((ref) {
+  final uid = ref.watch(signedInUidProvider);
+  if (uid == null) return Stream.value(const <ScoreEntry>[]);
+  return ref.watch(scoreRepositoryProvider).top();
+});
 
 class LearningModeNotifier extends Notifier<String> {
   @override String build() {
