@@ -56,7 +56,9 @@ class BuilderViewModel extends Notifier<Universe> {
     final version = ++_draftVersion;
     final universe = await requestRef.read(universeRepositoryProvider).get(uid, id);
     if (!requestRef.mounted || version != _draftVersion ||
-        requestRef.read(signedInUidProvider) != uid) return null;
+        requestRef.read(signedInUidProvider) != uid) {
+      return null;
+    }
     if (universe != null) state = universe;
     return universe;
   }
@@ -70,7 +72,9 @@ class BuilderViewModel extends Notifier<Universe> {
     final version = _draftVersion;
     final id = await requestRef.read(universeRepositoryProvider).save(uid, state);
     if (!requestRef.mounted || version != _draftVersion ||
-        requestRef.read(signedInUidProvider) != uid) return null;
+        requestRef.read(signedInUidProvider) != uid) {
+      return null;
+    }
     state=state.copyWith(id:id);
     return id;
   }
