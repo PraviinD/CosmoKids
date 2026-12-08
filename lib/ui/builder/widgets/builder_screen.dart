@@ -49,7 +49,6 @@ class _BuilderScreenState extends ConsumerState<_BuilderEditor> {
     try {
       final universe=await ref.read(builderViewModelProvider.notifier).loadById(id);
       if(universe!=null && mounted){
-        title.text=universe.title;
         setState(()=>selectedId=universe.planets.isNotEmpty?universe.planets.first.id:null);
       }
     } catch(e) {if(mounted) _message('$e');}
@@ -99,6 +98,9 @@ class _BuilderScreenState extends ConsumerState<_BuilderEditor> {
         .modifyPlanet(planet.id, name: newName);
   }
   @override Widget build(BuildContext context){
+    ref.listen(builderViewModelProvider.select((draft) => draft.title), (_, next) {
+      if (title.text != next) title.text = next;
+    });
     final u=ref.watch(builderViewModelProvider);
     final cloud=ref.watch(builderCloudStateProvider);
     game.planets=u.planets;

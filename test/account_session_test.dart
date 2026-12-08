@@ -104,17 +104,26 @@ void main() {
   });
 
   testWidgets('an open builder clears its title field when the owner changes', (tester) async {
-    auth.add(const AuthIdentity(uid: 'alice'));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
+    // Bind the Firebase substitute and its subscriptions to the widget test clock.
+    final sessions = StreamController<AuthIdentity?>.broadcast(sync: true);
+    addTearDown(sessions.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [authStateProvider.overrideWith((ref) => sessions.stream)],
       child: const MaterialApp(home: Scaffold(body: BuilderScreen())),
     ));
+    final app = ProviderScope.containerOf(tester.element(find.byType(BuilderScreen)));
+    sessions.add(const AuthIdentity(uid: 'alice'));
     await tester.pump();
+    await tester.pump();
+    expect(app.read(signedInUidProvider), 'alice');
     final title = find.byType(TextField).first;
     await tester.enterText(title, 'Private title');
-    auth.add(const AuthIdentity(uid: 'bob'));
+    expect(app.read(builderViewModelProvider).title, 'Private title');
+    sessions.add(const AuthIdentity(uid: 'bob'));
     await tester.pump();
     await tester.pump();
+    expect(app.read(signedInUidProvider), 'bob');
+    expect(app.read(builderViewModelProvider).title, 'My Universe');
     expect(tester.widget<TextField>(title).controller!.text, 'My Universe');
     expect(find.text('Private title'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
