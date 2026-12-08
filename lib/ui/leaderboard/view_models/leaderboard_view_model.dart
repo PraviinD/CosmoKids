@@ -8,8 +8,8 @@ class LeaderboardViewState {
   final AsyncValue<List<ScoreEntry>> entries;
 }
 
-final leaderboardViewModelProvider=Provider<LeaderboardViewState>((ref){
-  final uid=ref.watch(authStateProvider).value?.uid;
+final leaderboardViewModelProvider=Provider.autoDispose<LeaderboardViewState>((ref){
+  final uid=ref.watch(signedInUidProvider);
   return LeaderboardViewState(
     userId:uid,
     entries:uid==null ? const AsyncData(<ScoreEntry>[]) : ref.watch(leaderboardProvider));

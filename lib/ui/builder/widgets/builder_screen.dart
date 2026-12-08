@@ -7,12 +7,23 @@ import '../../../game/universe_game.dart';
 import '../view_models/builder_view_model.dart';
 import '../../core/widgets/cosmo_theme.dart';
 
-class BuilderScreen extends ConsumerStatefulWidget {
-  const BuilderScreen({this.universeId,super.key});
+class BuilderScreen extends ConsumerWidget {
+  const BuilderScreen({this.universeId, super.key});
   final String? universeId;
-  @override ConsumerState<BuilderScreen> createState()=>_BuilderScreenState();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uid = ref.watch(builderCloudStateProvider.select((cloud) => cloud.userId));
+    return _BuilderEditor(key: ValueKey((uid, universeId)), universeId: universeId);
+  }
 }
-class _BuilderScreenState extends ConsumerState<BuilderScreen> {
+
+class _BuilderEditor extends ConsumerStatefulWidget {
+  const _BuilderEditor({required super.key, required this.universeId});
+  final String? universeId;
+  @override ConsumerState<_BuilderEditor> createState()=>_BuilderScreenState();
+}
+class _BuilderScreenState extends ConsumerState<_BuilderEditor> {
   late final UniverseGame game;
   late final TextEditingController title;
   bool playing=true,saving=false,loading=false;
@@ -22,10 +33,12 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
   @override void initState(){
     super.initState();
     game=UniverseGame(planets:[],running:true);
-    title=TextEditingController(text:'My Universe');
+    title=TextEditingController(text:ref.read(builderViewModelProvider).title);
     if(widget.universeId!=null) {
       loading=true;
-      WidgetsBinding.instance.addPostFrameCallback((_)=>_load(widget.universeId!));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load(widget.universeId!);
+      });
     }
   }
   Future<void> _load(String id) async {
@@ -61,8 +74,8 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
     }
     setState(()=>saving=true);
     try {
-      await vm.saveToCloud(title.text);
-      if(mounted) _message('Universe saved!');
+      final id = await vm.saveToCloud(title.text);
+      if(mounted && id != null) _message('Universe saved!');
     } catch(e){if(mounted) _message('Could not save: $e');}
     finally{if(mounted)setState(()=>saving=false);}
   }
@@ -96,7 +109,9 @@ class _BuilderScreenState extends ConsumerState<BuilderScreen> {
         tooltip:'My Universes',onPressed:()=>context.go('/universes'),icon:const Icon(Icons.collections_bookmark_rounded))),
       if(loading)const LinearProgressIndicator(),
       const SizedBox(height:8),
-      TextField(controller:title,maxLength:60,decoration:const InputDecoration(
+      TextField(controller:title,maxLength:60,
+        onChanged: ref.read(builderViewModelProvider.notifier).rename,
+        decoration:const InputDecoration(
         labelText:'Universe name',prefixIcon:Icon(Icons.auto_awesome))),
       const SizedBox(height:5),
       GlassCard(padding:const EdgeInsets.all(8),child:AspectRatio(aspectRatio:1.15,child:ClipRRect(

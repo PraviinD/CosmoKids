@@ -33,7 +33,6 @@ class UniversesScreen extends ConsumerWidget {
             ])),
             PopupMenuButton<String>(onSelected:(action) async {
               if(action=='edit'){
-                ref.read(builderViewModelProvider.notifier).load(u);
                 context.go('/builder/${u.id}');
               } else if(action=='delete') {
                 final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Delete universe?'),
